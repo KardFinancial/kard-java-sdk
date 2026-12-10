@@ -6,10 +6,10 @@ package com.kard.api.resources.notifications.subscriptions;
 import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
 import com.kard.api.resources.notifications.subscriptions.requests.GetSubscriptionsRequest;
+import com.kard.api.resources.notifications.subscriptions.requests.SubscriptionRequestBody;
+import com.kard.api.resources.notifications.subscriptions.requests.UpdateSubscriptionRequestBody;
 import com.kard.api.resources.notifications.subscriptions.types.CreateSubscriptionsResponseObject;
-import com.kard.api.resources.notifications.subscriptions.types.SubscriptionRequestBody;
 import com.kard.api.resources.notifications.subscriptions.types.SubscriptionsResponseObject;
-import com.kard.api.resources.notifications.subscriptions.types.UpdateSubscriptionRequestBody;
 import com.kard.api.resources.notifications.subscriptions.types.UpdateSubscriptionsResponseObject;
 
 public class SubscriptionsClient {

@@ -25,6 +25,8 @@ public final class ContentStrategyFilters {
 
     private final Optional<List<String>> categoryExclusions;
 
+    private final Optional<List<String>> merchants;
+
     private final Optional<List<String>> merchantExclusions;
 
     private final Optional<List<OfferFeatures>> offerFeatures;
@@ -34,11 +36,13 @@ public final class ContentStrategyFilters {
     private ContentStrategyFilters(
             Optional<List<String>> categories,
             Optional<List<String>> categoryExclusions,
+            Optional<List<String>> merchants,
             Optional<List<String>> merchantExclusions,
             Optional<List<OfferFeatures>> offerFeatures,
             Map<String, Object> additionalProperties) {
         this.categories = categories;
         this.categoryExclusions = categoryExclusions;
+        this.merchants = merchants;
         this.merchantExclusions = merchantExclusions;
         this.offerFeatures = offerFeatures;
         this.additionalProperties = additionalProperties;
@@ -58,6 +62,14 @@ public final class ContentStrategyFilters {
     @JsonProperty("categoryExclusions")
     public Optional<List<String>> getCategoryExclusions() {
         return categoryExclusions;
+    }
+
+    /**
+     * @return Merchant IDs to include
+     */
+    @JsonProperty("merchants")
+    public Optional<List<String>> getMerchants() {
+        return merchants;
     }
 
     /**
@@ -90,13 +102,15 @@ public final class ContentStrategyFilters {
     private boolean equalTo(ContentStrategyFilters other) {
         return categories.equals(other.categories)
                 && categoryExclusions.equals(other.categoryExclusions)
+                && merchants.equals(other.merchants)
                 && merchantExclusions.equals(other.merchantExclusions)
                 && offerFeatures.equals(other.offerFeatures);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.categories, this.categoryExclusions, this.merchantExclusions, this.offerFeatures);
+        return Objects.hash(
+                this.categories, this.categoryExclusions, this.merchants, this.merchantExclusions, this.offerFeatures);
     }
 
     @java.lang.Override
@@ -114,6 +128,8 @@ public final class ContentStrategyFilters {
 
         private Optional<List<String>> categoryExclusions = Optional.empty();
 
+        private Optional<List<String>> merchants = Optional.empty();
+
         private Optional<List<String>> merchantExclusions = Optional.empty();
 
         private Optional<List<OfferFeatures>> offerFeatures = Optional.empty();
@@ -126,6 +142,7 @@ public final class ContentStrategyFilters {
         public Builder from(ContentStrategyFilters other) {
             categories(other.getCategories());
             categoryExclusions(other.getCategoryExclusions());
+            merchants(other.getMerchants());
             merchantExclusions(other.getMerchantExclusions());
             offerFeatures(other.getOfferFeatures());
             return this;
@@ -160,6 +177,20 @@ public final class ContentStrategyFilters {
         }
 
         /**
+         * <p>Merchant IDs to include</p>
+         */
+        @JsonSetter(value = "merchants", nulls = Nulls.SKIP)
+        public Builder merchants(Optional<List<String>> merchants) {
+            this.merchants = merchants;
+            return this;
+        }
+
+        public Builder merchants(List<String> merchants) {
+            this.merchants = Optional.ofNullable(merchants);
+            return this;
+        }
+
+        /**
          * <p>Merchant IDs to exclude</p>
          */
         @JsonSetter(value = "merchantExclusions", nulls = Nulls.SKIP)
@@ -189,7 +220,7 @@ public final class ContentStrategyFilters {
 
         public ContentStrategyFilters build() {
             return new ContentStrategyFilters(
-                    categories, categoryExclusions, merchantExclusions, offerFeatures, additionalProperties);
+                    categories, categoryExclusions, merchants, merchantExclusions, offerFeatures, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

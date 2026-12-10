@@ -25,14 +25,14 @@ public final class LocationData {
 
     private final LocationAttributes attributes;
 
-    private final Optional<LocationRelationships> relationships;
+    private final Optional<OfferRelationship> relationships;
 
     private final Map<String, Object> additionalProperties;
 
     private LocationData(
             String id,
             LocationAttributes attributes,
-            Optional<LocationRelationships> relationships,
+            Optional<OfferRelationship> relationships,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.attributes = attributes;
@@ -62,7 +62,7 @@ public final class LocationData {
      * @return Related resources to the offer
      */
     @JsonProperty("relationships")
-    public Optional<LocationRelationships> getRelationships() {
+    public Optional<OfferRelationship> getRelationships() {
         return relationships;
     }
 
@@ -118,9 +118,9 @@ public final class LocationData {
         /**
          * <p>Related resources to the offer</p>
          */
-        _FinalStage relationships(Optional<LocationRelationships> relationships);
+        _FinalStage relationships(Optional<OfferRelationship> relationships);
 
-        _FinalStage relationships(LocationRelationships relationships);
+        _FinalStage relationships(OfferRelationship relationships);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -129,7 +129,7 @@ public final class LocationData {
 
         private LocationAttributes attributes;
 
-        private Optional<LocationRelationships> relationships = Optional.empty();
+        private Optional<OfferRelationship> relationships = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -168,7 +168,7 @@ public final class LocationData {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage relationships(LocationRelationships relationships) {
+        public _FinalStage relationships(OfferRelationship relationships) {
             this.relationships = Optional.ofNullable(relationships);
             return this;
         }
@@ -178,7 +178,7 @@ public final class LocationData {
          */
         @java.lang.Override
         @JsonSetter(value = "relationships", nulls = Nulls.SKIP)
-        public _FinalStage relationships(Optional<LocationRelationships> relationships) {
+        public _FinalStage relationships(Optional<OfferRelationship> relationships) {
             this.relationships = relationships;
             return this;
         }

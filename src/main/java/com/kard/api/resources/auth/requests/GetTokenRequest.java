@@ -21,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetTokenRequest.Builder.class)
 public final class GetTokenRequest {
-    private final Optional<String> xKardTargetIssuer;
+    private final Optional<String> kardTargetIssuer;
 
     private final String clientId;
 
@@ -30,11 +30,11 @@ public final class GetTokenRequest {
     private final Map<String, Object> additionalProperties;
 
     private GetTokenRequest(
-            Optional<String> xKardTargetIssuer,
+            Optional<String> kardTargetIssuer,
             String clientId,
             String clientSecret,
             Map<String, Object> additionalProperties) {
-        this.xKardTargetIssuer = xKardTargetIssuer;
+        this.kardTargetIssuer = kardTargetIssuer;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.additionalProperties = additionalProperties;
@@ -44,8 +44,8 @@ public final class GetTokenRequest {
      * @return (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
      */
     @JsonIgnore
-    public Optional<String> getXKardTargetIssuer() {
-        return xKardTargetIssuer;
+    public Optional<String> getKardTargetIssuer() {
+        return kardTargetIssuer;
     }
 
     @JsonProperty("client_id")
@@ -70,14 +70,14 @@ public final class GetTokenRequest {
     }
 
     private boolean equalTo(GetTokenRequest other) {
-        return xKardTargetIssuer.equals(other.xKardTargetIssuer)
+        return kardTargetIssuer.equals(other.kardTargetIssuer)
                 && clientId.equals(other.clientId)
                 && clientSecret.equals(other.clientSecret);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.xKardTargetIssuer, this.clientId, this.clientSecret);
+        return Objects.hash(this.kardTargetIssuer, this.clientId, this.clientSecret);
     }
 
     @java.lang.Override
@@ -109,9 +109,9 @@ public final class GetTokenRequest {
         /**
          * <p>(Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.</p>
          */
-        _FinalStage xKardTargetIssuer(Optional<String> xKardTargetIssuer);
+        _FinalStage kardTargetIssuer(Optional<String> kardTargetIssuer);
 
-        _FinalStage xKardTargetIssuer(String xKardTargetIssuer);
+        _FinalStage kardTargetIssuer(String kardTargetIssuer);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -120,7 +120,7 @@ public final class GetTokenRequest {
 
         private String clientSecret;
 
-        private Optional<String> xKardTargetIssuer = Optional.empty();
+        private Optional<String> kardTargetIssuer = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -129,7 +129,7 @@ public final class GetTokenRequest {
 
         @java.lang.Override
         public Builder from(GetTokenRequest other) {
-            xKardTargetIssuer(other.getXKardTargetIssuer());
+            kardTargetIssuer(other.getKardTargetIssuer());
             clientId(other.getClientId());
             clientSecret(other.getClientSecret());
             return this;
@@ -154,8 +154,8 @@ public final class GetTokenRequest {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage xKardTargetIssuer(String xKardTargetIssuer) {
-            this.xKardTargetIssuer = Optional.ofNullable(xKardTargetIssuer);
+        public _FinalStage kardTargetIssuer(String kardTargetIssuer) {
+            this.kardTargetIssuer = Optional.ofNullable(kardTargetIssuer);
             return this;
         }
 
@@ -163,14 +163,14 @@ public final class GetTokenRequest {
          * <p>(Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.</p>
          */
         @java.lang.Override
-        public _FinalStage xKardTargetIssuer(Optional<String> xKardTargetIssuer) {
-            this.xKardTargetIssuer = xKardTargetIssuer;
+        public _FinalStage kardTargetIssuer(Optional<String> kardTargetIssuer) {
+            this.kardTargetIssuer = kardTargetIssuer;
             return this;
         }
 
         @java.lang.Override
         public GetTokenRequest build() {
-            return new GetTokenRequest(xKardTargetIssuer, clientId, clientSecret, additionalProperties);
+            return new GetTokenRequest(kardTargetIssuer, clientId, clientSecret, additionalProperties);
         }
 
         @java.lang.Override

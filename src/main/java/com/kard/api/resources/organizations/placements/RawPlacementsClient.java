@@ -12,20 +12,23 @@ import com.kard.api.core.MediaTypes;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.QueryStringMapper;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.DoesNotExistError;
-import com.kard.api.resources.commons.errors.ForbiddenError;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.ForbiddenError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.NotFoundError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
 import com.kard.api.resources.internalorganizations.types.DeleteResourceResponse;
+import com.kard.api.resources.organizations.placements.requests.CreateOnDemandPlacementRequestBody;
+import com.kard.api.resources.organizations.placements.requests.CreatePlacementRequestBody;
 import com.kard.api.resources.organizations.placements.requests.GetPlacementRequest;
 import com.kard.api.resources.organizations.placements.requests.ListPlacementsRequest;
-import com.kard.api.resources.organizations.placements.types.CreatePlacementRequestBody;
+import com.kard.api.resources.organizations.placements.requests.UpdatePlacementRequestBody;
 import com.kard.api.resources.organizations.placements.types.PlacementFormatUnion;
 import com.kard.api.resources.organizations.placements.types.PlacementListResponse;
 import com.kard.api.resources.organizations.placements.types.PlacementResource;
-import com.kard.api.resources.organizations.placements.types.UpdatePlacementRequestBody;
+import com.kard.api.resources.organizations.placementscommon.types.OnDemandPlacementResponse;
 import java.io.IOException;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
@@ -40,82 +43,6 @@ public class RawPlacementsClient {
 
     public RawPlacementsClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
-    }
-
-    /**
-     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
-     */
-    public KardApiHttpResponse<PlacementFormatUnion> create(String organizationId, CreatePlacementRequestBody request) {
-        return create(organizationId, request, null);
-    }
-
-    /**
-     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
-     */
-    public KardApiHttpResponse<PlacementFormatUnion> create(
-            String organizationId, CreatePlacementRequestBody request, RequestOptions requestOptions) {
-        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
-                .newBuilder()
-                .addPathSegments("v2/issuers")
-                .addPathSegment(organizationId)
-                .addPathSegments("placements");
-        if (requestOptions != null) {
-            requestOptions.getQueryParameters().forEach((_key, _value) -> {
-                httpUrl.addQueryParameter(_key, _value);
-            });
-        }
-        RequestBody body;
-        try {
-            body = RequestBody.create(
-                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
-        } catch (JsonProcessingException e) {
-            throw new KardApiException("Failed to serialize request", e);
-        }
-        Request okhttpRequest = new Request.Builder()
-                .url(httpUrl.build())
-                .method("POST", body)
-                .headers(Headers.of(clientOptions.headers(requestOptions)))
-                .addHeader("Content-Type", "application/json")
-                .addHeader("Accept", "application/json")
-                .build();
-        OkHttpClient client = clientOptions.httpClient();
-        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
-            client = clientOptions.httpClientWithTimeout(requestOptions);
-        }
-        try (Response response = client.newCall(okhttpRequest).execute()) {
-            ResponseBody responseBody = response.body();
-            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
-            if (response.isSuccessful()) {
-                return new KardApiHttpResponse<>(
-                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PlacementFormatUnion.class), response);
-            }
-            try {
-                switch (response.code()) {
-                    case 400:
-                        throw new InvalidRequest(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
-                    case 401:
-                        throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
-                    case 403:
-                        throw new ForbiddenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
-                    case 404:
-                        throw new DoesNotExistError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
-                    case 500:
-                        throw new InternalServerError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
-                }
-            } catch (JsonProcessingException ignored) {
-                // unable to map error response, throwing generic error
-            }
-            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-            throw new KardApiApiException(
-                    "Error with status code " + response.code(), response.code(), errorBody, response);
-        } catch (IOException e) {
-            throw new KardApiException("Network error executing HTTP request", e);
-        }
     }
 
     /**
@@ -201,16 +128,98 @@ public class RawPlacementsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 403:
                         throw new ForbiddenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 500:
+                        throw new InternalServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new KardApiApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (IOException e) {
+            throw new KardApiException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
+     */
+    public KardApiHttpResponse<PlacementFormatUnion> create(String organizationId, CreatePlacementRequestBody request) {
+        return create(organizationId, request, null);
+    }
+
+    /**
+     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
+     */
+    public KardApiHttpResponse<PlacementFormatUnion> create(
+            String organizationId, CreatePlacementRequestBody request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v2/issuers")
+                .addPathSegment(organizationId)
+                .addPathSegments("placements");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new KardApiException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new KardApiHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PlacementFormatUnion.class), response);
+            }
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -294,9 +303,12 @@ public class RawPlacementsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 403:
                         throw new ForbiddenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -368,16 +380,19 @@ public class RawPlacementsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 403:
                         throw new ForbiddenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -442,9 +457,94 @@ public class RawPlacementsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 403:
                         throw new ForbiddenError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 500:
+                        throw new InternalServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new KardApiApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (IOException e) {
+            throw new KardApiException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of <code>placementId</code> or <code>offerIds</code> (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a <code>Retry-After</code> header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+     */
+    public KardApiHttpResponse<OnDemandPlacementResponse> createOnDemand(
+            String organizationId, CreateOnDemandPlacementRequestBody request) {
+        return createOnDemand(organizationId, request, null);
+    }
+
+    /**
+     * Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of <code>placementId</code> or <code>offerIds</code> (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a <code>Retry-After</code> header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+     */
+    public KardApiHttpResponse<OnDemandPlacementResponse> createOnDemand(
+            String organizationId, CreateOnDemandPlacementRequestBody request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v2/issuers")
+                .addPathSegment(organizationId)
+                .addPathSegments("placements")
+                .addPathSegments("onDemand");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new KardApiException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new KardApiHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, OnDemandPlacementResponse.class),
+                        response);
+            }
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(

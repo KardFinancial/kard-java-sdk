@@ -46,26 +46,44 @@ public final class PayoutReconciliationFileAttributes {
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return Name of the reconciliation file, with extension and no path.
+     */
     @JsonProperty("fileName")
     public String getFileName() {
         return fileName;
     }
 
+    /**
+     * @return RFC 3339 start of the reconciliation period the file covers, inclusive, in UTC.
+     * The period is the range informed when the file was uploaded, not a fixed cadence.
+     */
     @JsonProperty("periodStart")
     public String getPeriodStart() {
         return periodStart;
     }
 
+    /**
+     * @return RFC 3339 end of the reconciliation period the file covers, inclusive, in UTC:
+     * the last instant covered, with millisecond precision.
+     */
     @JsonProperty("periodEnd")
     public String getPeriodEnd() {
         return periodEnd;
     }
 
+    /**
+     * @return Presigned GET URL for the file. Use it exactly as returned; do not modify the URL, its query parameters or the method.
+     */
     @JsonProperty("downloadUrl")
     public String getDownloadUrl() {
         return downloadUrl;
     }
 
+    /**
+     * @return Seconds until <code>downloadUrl</code> expires (1800, 30 minutes), counted from when the notification was generated.
+     * A retried or replayed delivery may carry a value that has already run down; recover a fresh URL through Get Files.
+     */
     @JsonProperty("expiresIn")
     public int getExpiresIn() {
         return expiresIn;
@@ -106,24 +124,42 @@ public final class PayoutReconciliationFileAttributes {
     }
 
     public interface FileNameStage {
+        /**
+         * <p>Name of the reconciliation file, with extension and no path.</p>
+         */
         PeriodStartStage fileName(@NotNull String fileName);
 
         Builder from(PayoutReconciliationFileAttributes other);
     }
 
     public interface PeriodStartStage {
+        /**
+         * <p>RFC 3339 start of the reconciliation period the file covers, inclusive, in UTC.
+         * The period is the range informed when the file was uploaded, not a fixed cadence.</p>
+         */
         PeriodEndStage periodStart(@NotNull String periodStart);
     }
 
     public interface PeriodEndStage {
+        /**
+         * <p>RFC 3339 end of the reconciliation period the file covers, inclusive, in UTC:
+         * the last instant covered, with millisecond precision.</p>
+         */
         DownloadUrlStage periodEnd(@NotNull String periodEnd);
     }
 
     public interface DownloadUrlStage {
+        /**
+         * <p>Presigned GET URL for the file. Use it exactly as returned; do not modify the URL, its query parameters or the method.</p>
+         */
         ExpiresInStage downloadUrl(@NotNull String downloadUrl);
     }
 
     public interface ExpiresInStage {
+        /**
+         * <p>Seconds until <code>downloadUrl</code> expires (1800, 30 minutes), counted from when the notification was generated.
+         * A retried or replayed delivery may carry a value that has already run down; recover a fresh URL through Get Files.</p>
+         */
         _FinalStage expiresIn(int expiresIn);
     }
 
@@ -163,6 +199,11 @@ public final class PayoutReconciliationFileAttributes {
             return this;
         }
 
+        /**
+         * <p>Name of the reconciliation file, with extension and no path.</p>
+         * <p>Name of the reconciliation file, with extension and no path.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("fileName")
         public PeriodStartStage fileName(@NotNull String fileName) {
@@ -170,6 +211,13 @@ public final class PayoutReconciliationFileAttributes {
             return this;
         }
 
+        /**
+         * <p>RFC 3339 start of the reconciliation period the file covers, inclusive, in UTC.
+         * The period is the range informed when the file was uploaded, not a fixed cadence.</p>
+         * <p>RFC 3339 start of the reconciliation period the file covers, inclusive, in UTC.
+         * The period is the range informed when the file was uploaded, not a fixed cadence.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("periodStart")
         public PeriodEndStage periodStart(@NotNull String periodStart) {
@@ -177,6 +225,13 @@ public final class PayoutReconciliationFileAttributes {
             return this;
         }
 
+        /**
+         * <p>RFC 3339 end of the reconciliation period the file covers, inclusive, in UTC:
+         * the last instant covered, with millisecond precision.</p>
+         * <p>RFC 3339 end of the reconciliation period the file covers, inclusive, in UTC:
+         * the last instant covered, with millisecond precision.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("periodEnd")
         public DownloadUrlStage periodEnd(@NotNull String periodEnd) {
@@ -184,6 +239,11 @@ public final class PayoutReconciliationFileAttributes {
             return this;
         }
 
+        /**
+         * <p>Presigned GET URL for the file. Use it exactly as returned; do not modify the URL, its query parameters or the method.</p>
+         * <p>Presigned GET URL for the file. Use it exactly as returned; do not modify the URL, its query parameters or the method.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("downloadUrl")
         public ExpiresInStage downloadUrl(@NotNull String downloadUrl) {
@@ -191,6 +251,13 @@ public final class PayoutReconciliationFileAttributes {
             return this;
         }
 
+        /**
+         * <p>Seconds until <code>downloadUrl</code> expires (1800, 30 minutes), counted from when the notification was generated.
+         * A retried or replayed delivery may carry a value that has already run down; recover a fresh URL through Get Files.</p>
+         * <p>Seconds until <code>downloadUrl</code> expires (1800, 30 minutes), counted from when the notification was generated.
+         * A retried or replayed delivery may carry a value that has already run down; recover a fresh URL through Get Files.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("expiresIn")
         public _FinalStage expiresIn(int expiresIn) {

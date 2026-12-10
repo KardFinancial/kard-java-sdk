@@ -68,7 +68,7 @@ public final class GetFilesMetadataRequest {
     }
 
     /**
-     * @return Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month.
+     * @return Start of the range, applied to the file's original send date (<code>sentAt</code>), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month.
      */
     @JsonIgnore
     public Optional<String> getFilterDateFrom() {
@@ -76,7 +76,7 @@ public final class GetFilesMetadataRequest {
     }
 
     /**
-     * @return End date for filtering files (format ISO8601). If not provided, defaults to current date.
+     * @return End of the range, applied to the file's original send date (<code>sentAt</code>), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date.
      */
     @JsonIgnore
     public Optional<String> getFilterDateTo() {
@@ -84,7 +84,7 @@ public final class GetFilesMetadataRequest {
     }
 
     /**
-     * @return The document file type.
+     * @return File type to return. <code>payoutReconciliationFile</code> and its deprecated alias <code>monthlyReconciliationFile</code> return the same files; <code>type</code> on each record echoes the name used in the filter.
      */
     @JsonIgnore
     public Optional<FileType> getFilterFileType() {
@@ -209,7 +209,7 @@ public final class GetFilesMetadataRequest {
         }
 
         /**
-         * <p>Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month.</p>
+         * <p>Start of the range, applied to the file's original send date (<code>sentAt</code>), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month.</p>
          */
         @JsonSetter(value = "filter[dateFrom]", nulls = Nulls.SKIP)
         public Builder filterDateFrom(Optional<String> filterDateFrom) {
@@ -223,7 +223,7 @@ public final class GetFilesMetadataRequest {
         }
 
         /**
-         * <p>End date for filtering files (format ISO8601). If not provided, defaults to current date.</p>
+         * <p>End of the range, applied to the file's original send date (<code>sentAt</code>), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date.</p>
          */
         @JsonSetter(value = "filter[dateTo]", nulls = Nulls.SKIP)
         public Builder filterDateTo(Optional<String> filterDateTo) {
@@ -237,7 +237,7 @@ public final class GetFilesMetadataRequest {
         }
 
         /**
-         * <p>The document file type.</p>
+         * <p>File type to return. <code>payoutReconciliationFile</code> and its deprecated alias <code>monthlyReconciliationFile</code> return the same files; <code>type</code> on each record echoes the name used in the filter.</p>
          */
         @JsonSetter(value = "filter[fileType]", nulls = Nulls.SKIP)
         public Builder filterFileType(Optional<FileType> filterFileType) {

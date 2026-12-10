@@ -53,7 +53,7 @@ public final class FileMetadataAttribute {
     }
 
     /**
-     * @return The name of the file.
+     * @return The name of the file. Under <code>filter[fileType]=payoutReconciliationFile</code> it is the file name with extension and no path. Under <code>monthlyReconciliationFile</code>, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.
      */
     @JsonProperty("fileName")
     public String getFileName() {
@@ -85,7 +85,7 @@ public final class FileMetadataAttribute {
     }
 
     /**
-     * @return Start of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.
+     * @return Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.
      */
     @JsonProperty("periodStart")
     public Optional<String> getPeriodStart() {
@@ -93,7 +93,7 @@ public final class FileMetadataAttribute {
     }
 
     /**
-     * @return End of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.
+     * @return End of the reporting period the file covers, inclusive (RFC 3339, UTC), the last instant covered, with millisecond precision. Absent in the same cases as <code>periodStart</code>.
      */
     @JsonProperty("periodEnd")
     public Optional<String> getPeriodEnd() {
@@ -137,7 +137,7 @@ public final class FileMetadataAttribute {
 
     public interface FileNameStage {
         /**
-         * <p>The name of the file.</p>
+         * <p>The name of the file. Under <code>filter[fileType]=payoutReconciliationFile</code> it is the file name with extension and no path. Under <code>monthlyReconciliationFile</code>, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.</p>
          */
         SentAtStage fileName(@NotNull String fileName);
 
@@ -173,14 +173,14 @@ public final class FileMetadataAttribute {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>Start of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.</p>
+         * <p>Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.</p>
          */
         _FinalStage periodStart(Optional<String> periodStart);
 
         _FinalStage periodStart(String periodStart);
 
         /**
-         * <p>End of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.</p>
+         * <p>End of the reporting period the file covers, inclusive (RFC 3339, UTC), the last instant covered, with millisecond precision. Absent in the same cases as <code>periodStart</code>.</p>
          */
         _FinalStage periodEnd(Optional<String> periodEnd);
 
@@ -219,8 +219,8 @@ public final class FileMetadataAttribute {
         }
 
         /**
-         * <p>The name of the file.</p>
-         * <p>The name of the file.</p>
+         * <p>The name of the file. Under <code>filter[fileType]=payoutReconciliationFile</code> it is the file name with extension and no path. Under <code>monthlyReconciliationFile</code>, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.</p>
+         * <p>The name of the file. Under <code>filter[fileType]=payoutReconciliationFile</code> it is the file name with extension and no path. Under <code>monthlyReconciliationFile</code>, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -267,7 +267,7 @@ public final class FileMetadataAttribute {
         }
 
         /**
-         * <p>End of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.</p>
+         * <p>End of the reporting period the file covers, inclusive (RFC 3339, UTC), the last instant covered, with millisecond precision. Absent in the same cases as <code>periodStart</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -277,7 +277,7 @@ public final class FileMetadataAttribute {
         }
 
         /**
-         * <p>End of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.</p>
+         * <p>End of the reporting period the file covers, inclusive (RFC 3339, UTC), the last instant covered, with millisecond precision. Absent in the same cases as <code>periodStart</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "periodEnd", nulls = Nulls.SKIP)
@@ -287,7 +287,7 @@ public final class FileMetadataAttribute {
         }
 
         /**
-         * <p>Start of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.</p>
+         * <p>Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -297,7 +297,7 @@ public final class FileMetadataAttribute {
         }
 
         /**
-         * <p>Start of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.</p>
+         * <p>Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "periodStart", nulls = Nulls.SKIP)

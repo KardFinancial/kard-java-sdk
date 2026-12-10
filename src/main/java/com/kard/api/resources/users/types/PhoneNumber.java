@@ -42,7 +42,7 @@ public final class PhoneNumber {
     }
 
     /**
-     * @return Kind of phone number. Inferred when omitted.
+     * @return Kind of phone number. Inferred when omitted, as described on <code>phoneNumbers</code>.
      */
     @JsonProperty("type")
     public Optional<PhoneNumberType> getType() {
@@ -95,7 +95,7 @@ public final class PhoneNumber {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>Kind of phone number. Inferred when omitted.</p>
+         * <p>Kind of phone number. Inferred when omitted, as described on <code>phoneNumbers</code>.</p>
          */
         _FinalStage type(Optional<PhoneNumberType> type);
 
@@ -133,7 +133,7 @@ public final class PhoneNumber {
         }
 
         /**
-         * <p>Kind of phone number. Inferred when omitted.</p>
+         * <p>Kind of phone number. Inferred when omitted, as described on <code>phoneNumbers</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -143,7 +143,7 @@ public final class PhoneNumber {
         }
 
         /**
-         * <p>Kind of phone number. Inferred when omitted.</p>
+         * <p>Kind of phone number. Inferred when omitted, as described on <code>phoneNumbers</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "type", nulls = Nulls.SKIP)

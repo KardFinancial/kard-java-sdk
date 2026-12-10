@@ -1,6 +1,6 @@
 # Kard Java Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FKardFinancial%2Fkard-java-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Kard%2FJava)
 [![Maven Central](https://img.shields.io/maven-central/v/com.getkard/kard-financial-sdk)](https://central.sonatype.com/artifact/com.getkard/kard-financial-sdk)
 
 The Kard Java library provides convenient access to the Kard APIs from Java.
@@ -10,10 +10,10 @@ The Kard Java library provides convenient access to the Kard APIs from Java.
 - [Installation](#installation)
 - [Reference](#reference)
 - [Usage](#usage)
-- [Authentication](#authentication)
 - [Environments](#environments)
 - [Base Url](#base-url)
 - [Exception Handling](#exception-handling)
+- [Authentication](#authentication)
 - [Advanced](#advanced)
   - [Custom Client](#custom-client)
   - [Retries](#retries)
@@ -30,7 +30,7 @@ Add the dependency in your `build.gradle` file:
 
 ```groovy
 dependencies {
-  implementation 'com.getkard:kard-financial-sdk:32.0.1'
+  implementation 'com.getkard:kard-financial-sdk:32.0.2'
 }
 ```
 
@@ -42,13 +42,13 @@ Add the dependency in your `pom.xml` file:
 <dependency>
   <groupId>com.getkard</groupId>
   <artifactId>kard-financial-sdk</artifactId>
-  <version>32.0.1</version>
+  <version>32.0.2</version>
 </dependency>
 ```
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/KardFinancial/kard-java-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -60,10 +60,15 @@ package com.example.usage;
 import com.kard.api.KardApiClient;
 import com.kard.api.resources.commons.types.EnrolledRewardsType;
 import com.kard.api.resources.users.types.CreateUsersObject;
+import com.kard.api.resources.users.types.PhoneNumber;
+import com.kard.api.resources.users.types.PhoneNumberType;
+import com.kard.api.resources.users.types.PostalCode;
+import com.kard.api.resources.users.types.PostalCodeType;
 import com.kard.api.resources.users.types.UserRequestAttributes;
 import com.kard.api.resources.users.types.UserRequestData;
 import com.kard.api.resources.users.types.UserRequestDataUnion;
 import java.util.Arrays;
+import java.util.Optional;
 
 public class Example {
     public static void main(String[] args) {
@@ -72,7 +77,7 @@ public class Example {
         ;
 
         client.users().create(
-            "organizationId",
+            "organization-123",
             CreateUsersObject
                 .builder()
                 .data(
@@ -80,27 +85,50 @@ public class Example {
                         UserRequestDataUnion.user(
                             UserRequestData
                                 .builder()
-                                .id("id")
+                                .id("1234567890")
                                 .attributes(
                                     UserRequestAttributes
                                         .builder()
                                         .enrolledRewards(
-                                            Arrays.asList(EnrolledRewardsType.CARDLINKED, EnrolledRewardsType.CARDLINKED)
+                                            Arrays.asList(EnrolledRewardsType.CARDLINKED)
                                         )
-                                        .build()
-                                )
-                                .build()
-                        ),
-                        UserRequestDataUnion.user(
-                            UserRequestData
-                                .builder()
-                                .id("id")
-                                .attributes(
-                                    UserRequestAttributes
-                                        .builder()
-                                        .enrolledRewards(
-                                            Arrays.asList(EnrolledRewardsType.CARDLINKED, EnrolledRewardsType.CARDLINKED)
+                                        .email("user@example.com")
+                                        .hashedEmail("a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1")
+                                        .birthYear("1990")
+                                        .historicalTransactionsSent(true)
+                                        .phoneNumbers(
+                                            Optional.of(
+                                                Arrays.asList(
+                                                    PhoneNumber
+                                                        .builder()
+                                                        .number("+14155552671")
+                                                        .type(PhoneNumberType.MOBILE)
+                                                        .build(),
+                                                    PhoneNumber
+                                                        .builder()
+                                                        .number("+12125550188")
+                                                        .type(PhoneNumberType.HOME)
+                                                        .build()
+                                                )
+                                            )
                                         )
+                                        .postalCodes(
+                                            Optional.of(
+                                                Arrays.asList(
+                                                    PostalCode
+                                                        .builder()
+                                                        .code("11238")
+                                                        .type(PostalCodeType.PHYSICAL)
+                                                        .build(),
+                                                    PostalCode
+                                                        .builder()
+                                                        .code("10028")
+                                                        .type(PostalCodeType.BILLING)
+                                                        .build()
+                                                )
+                                            )
+                                        )
+                                        .federatedUserId("9876543210")
                                         .build()
                                 )
                                 .build()
@@ -111,32 +139,6 @@ public class Example {
         );
     }
 }
-```
-
-## Authentication
-
-This SDK supports two authentication methods:
-
-### Option 1: Direct Bearer Token
-
-If you already have a valid access token, you can use it directly:
-
-```java
-KardApiClient client = KardApiClient.builder()
-    .token("your-access-token")
-    .url("https://api.example.com")
-    .build();
-```
-
-### Option 2: OAuth Client Credentials
-
-The SDK can automatically handle token acquisition and refresh:
-
-```java
-KardApiClient client = KardApiClient.builder()
-    .credentials("client-id", "client-secret")
-    .url("https://api.example.com")
-    .build();
 ```
 
 ## Environments
@@ -178,6 +180,32 @@ try{
 } catch (KardApiApiException e){
     // Do something with the API exception...
 }
+```
+
+## Authentication
+
+This SDK supports two authentication methods:
+
+### Option 1: Direct Bearer Token
+
+If you already have a valid access token, you can use it directly:
+
+```java
+KardApiClient client = KardApiClient.builder()
+    .token("your-access-token")
+    .url("https://api.example.com")
+    .build();
+```
+
+### Option 2: OAuth Client Credentials
+
+The SDK can automatically handle token acquisition and refresh:
+
+```java
+KardApiClient client = KardApiClient.builder()
+    .credentials("client-id", "client-secret")
+    .url("https://api.example.com")
+    .build();
 ```
 
 ## Advanced

@@ -7,6 +7,7 @@ import com.kard.api.core.ClientOptions;
 import com.kard.api.core.Suppliers;
 import com.kard.api.resources.auth.AuthClient;
 import com.kard.api.resources.files.FilesClient;
+import com.kard.api.resources.issuers.IssuersClient;
 import com.kard.api.resources.notifications.NotificationsClient;
 import com.kard.api.resources.organizations.OrganizationsClient;
 import com.kard.api.resources.ping.PingClient;
@@ -21,8 +22,6 @@ public class KardApiClient {
 
     protected final Supplier<FilesClient> filesClient;
 
-    protected final Supplier<NotificationsClient> notificationsClient;
-
     protected final Supplier<OrganizationsClient> organizationsClient;
 
     protected final Supplier<PingClient> pingClient;
@@ -31,15 +30,20 @@ public class KardApiClient {
 
     protected final Supplier<UsersClient> usersClient;
 
+    protected final Supplier<NotificationsClient> notificationsClient;
+
+    protected final Supplier<IssuersClient> issuersClient;
+
     public KardApiClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.authClient = Suppliers.memoize(() -> new AuthClient(clientOptions));
         this.filesClient = Suppliers.memoize(() -> new FilesClient(clientOptions));
-        this.notificationsClient = Suppliers.memoize(() -> new NotificationsClient(clientOptions));
         this.organizationsClient = Suppliers.memoize(() -> new OrganizationsClient(clientOptions));
         this.pingClient = Suppliers.memoize(() -> new PingClient(clientOptions));
         this.transactionsClient = Suppliers.memoize(() -> new TransactionsClient(clientOptions));
         this.usersClient = Suppliers.memoize(() -> new UsersClient(clientOptions));
+        this.notificationsClient = Suppliers.memoize(() -> new NotificationsClient(clientOptions));
+        this.issuersClient = Suppliers.memoize(() -> new IssuersClient(clientOptions));
     }
 
     public AuthClient auth() {
@@ -48,10 +52,6 @@ public class KardApiClient {
 
     public FilesClient files() {
         return this.filesClient.get();
-    }
-
-    public NotificationsClient notifications() {
-        return this.notificationsClient.get();
     }
 
     public OrganizationsClient organizations() {
@@ -68,6 +68,14 @@ public class KardApiClient {
 
     public UsersClient users() {
         return this.usersClient.get();
+    }
+
+    public NotificationsClient notifications() {
+        return this.notificationsClient.get();
+    }
+
+    public IssuersClient issuers() {
+        return this.issuersClient.get();
     }
 
     /**

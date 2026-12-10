@@ -12,17 +12,18 @@ import com.kard.api.core.MediaTypes;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.QueryStringMapper;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.ConflictError;
-import com.kard.api.resources.commons.errors.DoesNotExistError;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.ConflictError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.NotFoundError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
 import com.kard.api.resources.notifications.subscriptions.requests.GetSubscriptionsRequest;
+import com.kard.api.resources.notifications.subscriptions.requests.SubscriptionRequestBody;
+import com.kard.api.resources.notifications.subscriptions.requests.UpdateSubscriptionRequestBody;
 import com.kard.api.resources.notifications.subscriptions.types.CreateSubscriptionsResponseObject;
-import com.kard.api.resources.notifications.subscriptions.types.SubscriptionRequestBody;
 import com.kard.api.resources.notifications.subscriptions.types.SubscriptionsResponseObject;
-import com.kard.api.resources.notifications.subscriptions.types.UpdateSubscriptionRequestBody;
 import com.kard.api.resources.notifications.subscriptions.types.UpdateSubscriptionsResponseObject;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -116,12 +117,17 @@ public class AsyncRawSubscriptionsClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -210,7 +216,7 @@ public class AsyncRawSubscriptionsClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -221,6 +227,11 @@ public class AsyncRawSubscriptionsClient {
                                 return;
                             case 409:
                                 future.completeExceptionally(new ConflictError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -313,7 +324,7 @@ public class AsyncRawSubscriptionsClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -323,7 +334,12 @@ public class AsyncRawSubscriptionsClient {
                                         response));
                                 return;
                             case 404:
-                                future.completeExceptionally(new DoesNotExistError(
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;

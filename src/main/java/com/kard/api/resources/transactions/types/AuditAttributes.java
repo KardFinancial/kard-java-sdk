@@ -44,11 +44,12 @@ public final class AuditAttributes {
 
     /**
      * @return Audit Code - Enum. Please submit the code that is most relevant to your audit request.
-     * <ul>
-     * <li><code>3005</code> : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
-     * <li><code>3006</code> : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
-     * <li><code>8001</code> : Other - check audit description</li>
-     * </ul>
+     * <pre><code>        <ul>
+     *           <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
+     *           <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
+     *           <li>`8001` : Other - check audit description</li>
+     *         </ul>
+     * </code></pre>
      */
     @JsonProperty("auditCode")
     public int getAuditCode() {
@@ -113,12 +114,13 @@ public final class AuditAttributes {
 
     public interface AuditCodeStage {
         /**
-         * <p>Audit Code - Enum. Please submit the code that is most relevant to your audit request.
-         * <ul>
-         * <li><code>3005</code> : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
-         * <li><code>3006</code> : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
-         * <li><code>8001</code> : Other - check audit description</li>
-         * </ul></p>
+         * <p>Audit Code - Enum. Please submit the code that is most relevant to your audit request.</p>
+         * <pre><code>        <ul>
+         *           <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
+         *           <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
+         *           <li>`8001` : Other - check audit description</li>
+         *         </ul>
+         * </code></pre>
          */
         MerchantNameStage auditCode(int auditCode);
 
@@ -180,18 +182,20 @@ public final class AuditAttributes {
         }
 
         /**
-         * <p>Audit Code - Enum. Please submit the code that is most relevant to your audit request.
-         * <ul>
-         * <li><code>3005</code> : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
-         * <li><code>3006</code> : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
-         * <li><code>8001</code> : Other - check audit description</li>
-         * </ul></p>
-         * <p>Audit Code - Enum. Please submit the code that is most relevant to your audit request.
-         * <ul>
-         * <li><code>3005</code> : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
-         * <li><code>3006</code> : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
-         * <li><code>8001</code> : Other - check audit description</li>
-         * </ul></p>
+         * <p>Audit Code - Enum. Please submit the code that is most relevant to your audit request.</p>
+         * <pre><code>        <ul>
+         *           <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
+         *           <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
+         *           <li>`8001` : Other - check audit description</li>
+         *         </ul>
+         * </code></pre>
+         * <p>Audit Code - Enum. Please submit the code that is most relevant to your audit request.</p>
+         * <pre><code>        <ul>
+         *           <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>
+         *           <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>
+         *           <li>`8001` : Other - check audit description</li>
+         *         </ul>
+         * </code></pre>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

@@ -9,11 +9,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.kard.api.core.ObjectMappers;
+import com.kard.api.resources.commons.types.RelationshipMultiple;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -21,16 +24,31 @@ import org.jetbrains.annotations.NotNull;
 public final class CategoryRelationshipObject {
     private final CategoryRelationship category;
 
+    private final Optional<RelationshipMultiple> locations;
+
     private final Map<String, Object> additionalProperties;
 
-    private CategoryRelationshipObject(CategoryRelationship category, Map<String, Object> additionalProperties) {
+    private CategoryRelationshipObject(
+            CategoryRelationship category,
+            Optional<RelationshipMultiple> locations,
+            Map<String, Object> additionalProperties) {
         this.category = category;
+        this.locations = locations;
         this.additionalProperties = additionalProperties;
     }
 
     @JsonProperty("category")
     public CategoryRelationship getCategory() {
         return category;
+    }
+
+    /**
+     * @return Locations linked to a local (<code>source: LOCAL</code>) offer. Returned only by Get Offer By User
+     * when <code>include=locations</code> is requested and the offer has locations; omitted otherwise.
+     */
+    @JsonProperty("locations")
+    public Optional<RelationshipMultiple> getLocations() {
+        return locations;
     }
 
     @java.lang.Override
@@ -45,12 +63,12 @@ public final class CategoryRelationshipObject {
     }
 
     private boolean equalTo(CategoryRelationshipObject other) {
-        return category.equals(other.category);
+        return category.equals(other.category) && locations.equals(other.locations);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.category);
+        return Objects.hash(this.category, this.locations);
     }
 
     @java.lang.Override
@@ -74,11 +92,21 @@ public final class CategoryRelationshipObject {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>Locations linked to a local (<code>source: LOCAL</code>) offer. Returned only by Get Offer By User
+         * when <code>include=locations</code> is requested and the offer has locations; omitted otherwise.</p>
+         */
+        _FinalStage locations(Optional<RelationshipMultiple> locations);
+
+        _FinalStage locations(RelationshipMultiple locations);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements CategoryStage, _FinalStage {
         private CategoryRelationship category;
+
+        private Optional<RelationshipMultiple> locations = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -88,6 +116,7 @@ public final class CategoryRelationshipObject {
         @java.lang.Override
         public Builder from(CategoryRelationshipObject other) {
             category(other.getCategory());
+            locations(other.getLocations());
             return this;
         }
 
@@ -98,9 +127,31 @@ public final class CategoryRelationshipObject {
             return this;
         }
 
+        /**
+         * <p>Locations linked to a local (<code>source: LOCAL</code>) offer. Returned only by Get Offer By User
+         * when <code>include=locations</code> is requested and the offer has locations; omitted otherwise.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage locations(RelationshipMultiple locations) {
+            this.locations = Optional.ofNullable(locations);
+            return this;
+        }
+
+        /**
+         * <p>Locations linked to a local (<code>source: LOCAL</code>) offer. Returned only by Get Offer By User
+         * when <code>include=locations</code> is requested and the offer has locations; omitted otherwise.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "locations", nulls = Nulls.SKIP)
+        public _FinalStage locations(Optional<RelationshipMultiple> locations) {
+            this.locations = locations;
+            return this;
+        }
+
         @java.lang.Override
         public CategoryRelationshipObject build() {
-            return new CategoryRelationshipObject(category, additionalProperties);
+            return new CategoryRelationshipObject(category, locations, additionalProperties);
         }
 
         @java.lang.Override

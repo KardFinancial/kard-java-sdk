@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = OfferCommonFields.Builder.class)
-public final class OfferCommonFields implements IOfferCommonFields {
+public final class OfferCommonFields {
     private final String terms;
 
     private final Optional<Integer> maxRedemptions;
@@ -101,7 +101,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Terms and conditions on offer
      */
     @JsonProperty("terms")
-    @java.lang.Override
     public String getTerms() {
         return terms;
     }
@@ -110,7 +109,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Maximum times cardholder can redeem offer, if applicable
      */
     @JsonProperty("maxRedemptions")
-    @java.lang.Override
     public Optional<Integer> getMaxRedemptions() {
         return maxRedemptions;
     }
@@ -119,19 +117,16 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Name of offer
      */
     @JsonProperty("name")
-    @java.lang.Override
     public String getName() {
         return name;
     }
 
     @JsonProperty("purchaseChannel")
-    @java.lang.Override
     public List<PurchaseChannel> getPurchaseChannel() {
         return purchaseChannel;
     }
 
     @JsonProperty("userReward")
-    @java.lang.Override
     public Commission getUserReward() {
         return userReward;
     }
@@ -140,7 +135,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Assets associated with offer
      */
     @JsonProperty("assets")
-    @java.lang.Override
     public List<Asset> getAssets() {
         return assets;
     }
@@ -149,7 +143,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Beginning date of offer (UTC)
      */
     @JsonProperty("startDate")
-    @java.lang.Override
     public OffsetDateTime getStartDate() {
         return startDate;
     }
@@ -158,7 +151,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Expiration date of offer if applicable (UTC)
      */
     @JsonProperty("expirationDate")
-    @java.lang.Override
     public OffsetDateTime getExpirationDate() {
         return expirationDate;
     }
@@ -167,7 +159,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return True returns only targeted offers, false returns only non-targeted offers
      */
     @JsonProperty("isTargeted")
-    @java.lang.Override
     public boolean getIsTargeted() {
         return isTargeted;
     }
@@ -176,7 +167,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Minimum Transaction Amount required to redeem offer, if available on offer
      */
     @JsonProperty("minTransactionAmount")
-    @java.lang.Override
     public Optional<Amount> getMinTransactionAmount() {
         return minTransactionAmount;
     }
@@ -185,7 +175,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Maximum Transaction Amount allowed to redeem offer, if available on offer
      */
     @JsonProperty("maxTransactionAmount")
-    @java.lang.Override
     public Optional<Amount> getMaxTransactionAmount() {
         return maxTransactionAmount;
     }
@@ -194,7 +183,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Minimum Reward Amount, if available on offer
      */
     @JsonProperty("minRewardAmount")
-    @java.lang.Override
     public Optional<Amount> getMinRewardAmount() {
         return minRewardAmount;
     }
@@ -203,7 +191,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Maximum Reward Amount, if available on offer
      */
     @JsonProperty("maxRewardAmount")
-    @java.lang.Override
     public Optional<Amount> getMaxRewardAmount() {
         return maxRewardAmount;
     }
@@ -212,7 +199,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return URL to the website of the offer provider
      */
     @JsonProperty("websiteUrl")
-    @java.lang.Override
     public Optional<String> getWebsiteUrl() {
         return websiteUrl;
     }
@@ -221,7 +207,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return Description of the offer
      */
     @JsonProperty("description")
-    @java.lang.Override
     public Optional<String> getDescription() {
         return description;
     }
@@ -230,7 +215,6 @@ public final class OfferCommonFields implements IOfferCommonFields {
      * @return UI component data for the offer, returned when supportedComponents query parameter is provided
      */
     @JsonProperty("components")
-    @java.lang.Override
     public Optional<OfferComponents> getComponents() {
         return components;
     }

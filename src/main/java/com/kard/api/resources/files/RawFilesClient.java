@@ -11,10 +11,11 @@ import com.kard.api.core.KardApiHttpResponse;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.QueryStringMapper;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.ForbiddenError;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.ForbiddenError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
 import com.kard.api.resources.files.requests.GetFilesMetadataRequest;
 import com.kard.api.resources.files.types.GetFilesMetadataResponse;
@@ -133,13 +134,16 @@ public class RawFilesClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 403:
                         throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(

@@ -67,6 +67,8 @@ public final class TransactionsAttributes {
 
     private final DirectionType direction;
 
+    private final Optional<TransactionClassification> classification;
+
     private final TransactionPaymentType paymentType;
 
     private final Optional<CardNetwork> cardNetwork;
@@ -106,6 +108,7 @@ public final class TransactionsAttributes {
             Optional<String> systemTraceAuditNumber,
             Optional<String> acquirerReferenceNumber,
             DirectionType direction,
+            Optional<TransactionClassification> classification,
             TransactionPaymentType paymentType,
             Optional<CardNetwork> cardNetwork,
             String transactionId,
@@ -136,6 +139,7 @@ public final class TransactionsAttributes {
         this.systemTraceAuditNumber = systemTraceAuditNumber;
         this.acquirerReferenceNumber = acquirerReferenceNumber;
         this.direction = direction;
+        this.classification = classification;
         this.paymentType = paymentType;
         this.cardNetwork = cardNetwork;
         this.transactionId = transactionId;
@@ -323,6 +327,14 @@ public final class TransactionsAttributes {
     }
 
     /**
+     * @return The classification of the card transaction. If omitted, the transaction is treated as <code>PURCHASE</code>. Transactions with any other classification are not matched to offers and do not earn rewards.
+     */
+    @JsonProperty("classification")
+    public Optional<TransactionClassification> getClassification() {
+        return classification;
+    }
+
+    /**
      * @return The type of payment involved in the transaction.
      */
     @JsonProperty("paymentType")
@@ -412,6 +424,7 @@ public final class TransactionsAttributes {
                 && systemTraceAuditNumber.equals(other.systemTraceAuditNumber)
                 && acquirerReferenceNumber.equals(other.acquirerReferenceNumber)
                 && direction.equals(other.direction)
+                && classification.equals(other.classification)
                 && paymentType.equals(other.paymentType)
                 && cardNetwork.equals(other.cardNetwork)
                 && transactionId.equals(other.transactionId)
@@ -446,6 +459,7 @@ public final class TransactionsAttributes {
                 this.systemTraceAuditNumber,
                 this.acquirerReferenceNumber,
                 this.direction,
+                this.classification,
                 this.paymentType,
                 this.cardNetwork,
                 this.transactionId,
@@ -642,6 +656,13 @@ public final class TransactionsAttributes {
         _FinalStage acquirerReferenceNumber(String acquirerReferenceNumber);
 
         /**
+         * <p>The classification of the card transaction. If omitted, the transaction is treated as <code>PURCHASE</code>. Transactions with any other classification are not matched to offers and do not earn rewards.</p>
+         */
+        _FinalStage classification(Optional<TransactionClassification> classification);
+
+        _FinalStage classification(TransactionClassification classification);
+
+        /**
          * <p>The card network associated with the transaction</p>
          */
         _FinalStage cardNetwork(Optional<CardNetwork> cardNetwork);
@@ -720,6 +741,8 @@ public final class TransactionsAttributes {
 
         private Optional<CardNetwork> cardNetwork = Optional.empty();
 
+        private Optional<TransactionClassification> classification = Optional.empty();
+
         private Optional<String> acquirerReferenceNumber = Optional.empty();
 
         private Optional<String> systemTraceAuditNumber = Optional.empty();
@@ -777,6 +800,7 @@ public final class TransactionsAttributes {
             systemTraceAuditNumber(other.getSystemTraceAuditNumber());
             acquirerReferenceNumber(other.getAcquirerReferenceNumber());
             direction(other.getDirection());
+            classification(other.getClassification());
             paymentType(other.getPaymentType());
             cardNetwork(other.getCardNetwork());
             transactionId(other.getTransactionId());
@@ -1004,6 +1028,26 @@ public final class TransactionsAttributes {
         @JsonSetter(value = "cardNetwork", nulls = Nulls.SKIP)
         public _FinalStage cardNetwork(Optional<CardNetwork> cardNetwork) {
             this.cardNetwork = cardNetwork;
+            return this;
+        }
+
+        /**
+         * <p>The classification of the card transaction. If omitted, the transaction is treated as <code>PURCHASE</code>. Transactions with any other classification are not matched to offers and do not earn rewards.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage classification(TransactionClassification classification) {
+            this.classification = Optional.ofNullable(classification);
+            return this;
+        }
+
+        /**
+         * <p>The classification of the card transaction. If omitted, the transaction is treated as <code>PURCHASE</code>. Transactions with any other classification are not matched to offers and do not earn rewards.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "classification", nulls = Nulls.SKIP)
+        public _FinalStage classification(Optional<TransactionClassification> classification) {
+            this.classification = classification;
             return this;
         }
 
@@ -1312,6 +1356,7 @@ public final class TransactionsAttributes {
                     systemTraceAuditNumber,
                     acquirerReferenceNumber,
                     direction,
+                    classification,
                     paymentType,
                     cardNetwork,
                     transactionId,

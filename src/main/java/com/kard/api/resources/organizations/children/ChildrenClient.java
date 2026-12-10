@@ -6,11 +6,11 @@ package com.kard.api.resources.organizations.children;
 import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
 import com.kard.api.resources.internalorganizations.types.DeleteResourceResponse;
+import com.kard.api.resources.organizations.children.requests.CreateChildRequestBody;
 import com.kard.api.resources.organizations.children.requests.ListChildrenRequest;
+import com.kard.api.resources.organizations.children.requests.UpdateChildRequestBody;
 import com.kard.api.resources.organizations.children.types.ChildOrganizationListResponse;
 import com.kard.api.resources.organizations.children.types.ChildOrganizationResponse;
-import com.kard.api.resources.organizations.children.types.CreateChildRequestBody;
-import com.kard.api.resources.organizations.children.types.UpdateChildRequestBody;
 
 public class ChildrenClient {
     protected final ClientOptions clientOptions;
@@ -88,6 +88,20 @@ public class ChildrenClient {
     }
 
     /**
+     * Delete a child organization
+     */
+    public DeleteResourceResponse delete(String organizationId, String childId) {
+        return this.rawClient.delete(organizationId, childId).body();
+    }
+
+    /**
+     * Delete a child organization
+     */
+    public DeleteResourceResponse delete(String organizationId, String childId, RequestOptions requestOptions) {
+        return this.rawClient.delete(organizationId, childId, requestOptions).body();
+    }
+
+    /**
      * Update a child organization. Only the name can be changed.
      */
     public ChildOrganizationResponse update(String organizationId, String childId, UpdateChildRequestBody request) {
@@ -102,19 +116,5 @@ public class ChildrenClient {
         return this.rawClient
                 .update(organizationId, childId, request, requestOptions)
                 .body();
-    }
-
-    /**
-     * Delete a child organization
-     */
-    public DeleteResourceResponse delete(String organizationId, String childId) {
-        return this.rawClient.delete(organizationId, childId).body();
-    }
-
-    /**
-     * Delete a child organization
-     */
-    public DeleteResourceResponse delete(String organizationId, String childId, RequestOptions requestOptions) {
-        return this.rawClient.delete(organizationId, childId, requestOptions).body();
     }
 }

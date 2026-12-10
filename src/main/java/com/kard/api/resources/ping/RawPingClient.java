@@ -10,8 +10,7 @@ import com.kard.api.core.KardApiException;
 import com.kard.api.core.KardApiHttpResponse;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.ping.errors.NetworkBlockedError;
-import com.kard.api.resources.ping.types.NetworkBlockedErrorBody;
+import com.kard.api.errors.ForbiddenError;
 import com.kard.api.resources.ping.types.PingResponseObject;
 import java.io.IOException;
 import okhttp3.Headers;
@@ -66,9 +65,8 @@ public class RawPingClient {
             }
             try {
                 if (response.code() == 403) {
-                    throw new NetworkBlockedError(
-                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, NetworkBlockedErrorBody.class),
-                            response);
+                    throw new ForbiddenError(
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error

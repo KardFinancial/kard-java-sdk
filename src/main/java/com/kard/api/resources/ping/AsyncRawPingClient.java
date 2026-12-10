@@ -10,8 +10,7 @@ import com.kard.api.core.KardApiException;
 import com.kard.api.core.KardApiHttpResponse;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.ping.errors.NetworkBlockedError;
-import com.kard.api.resources.ping.types.NetworkBlockedErrorBody;
+import com.kard.api.errors.ForbiddenError;
 import com.kard.api.resources.ping.types.PingResponseObject;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -75,10 +74,8 @@ public class AsyncRawPingClient {
                     }
                     try {
                         if (response.code() == 403) {
-                            future.completeExceptionally(new NetworkBlockedError(
-                                    ObjectMappers.JSON_MAPPER.readValue(
-                                            responseBodyString, NetworkBlockedErrorBody.class),
-                                    response));
+                            future.completeExceptionally(new ForbiddenError(
+                                    ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
                             return;
                         }
                     } catch (JsonProcessingException ignored) {

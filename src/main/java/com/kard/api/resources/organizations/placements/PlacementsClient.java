@@ -6,13 +6,15 @@ package com.kard.api.resources.organizations.placements;
 import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
 import com.kard.api.resources.internalorganizations.types.DeleteResourceResponse;
+import com.kard.api.resources.organizations.placements.requests.CreateOnDemandPlacementRequestBody;
+import com.kard.api.resources.organizations.placements.requests.CreatePlacementRequestBody;
 import com.kard.api.resources.organizations.placements.requests.GetPlacementRequest;
 import com.kard.api.resources.organizations.placements.requests.ListPlacementsRequest;
-import com.kard.api.resources.organizations.placements.types.CreatePlacementRequestBody;
+import com.kard.api.resources.organizations.placements.requests.UpdatePlacementRequestBody;
 import com.kard.api.resources.organizations.placements.types.PlacementFormatUnion;
 import com.kard.api.resources.organizations.placements.types.PlacementListResponse;
 import com.kard.api.resources.organizations.placements.types.PlacementResource;
-import com.kard.api.resources.organizations.placements.types.UpdatePlacementRequestBody;
+import com.kard.api.resources.organizations.placementscommon.types.OnDemandPlacementResponse;
 
 public class PlacementsClient {
     protected final ClientOptions clientOptions;
@@ -29,21 +31,6 @@ public class PlacementsClient {
      */
     public RawPlacementsClient withRawResponse() {
         return this.rawClient;
-    }
-
-    /**
-     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
-     */
-    public PlacementFormatUnion create(String organizationId, CreatePlacementRequestBody request) {
-        return this.rawClient.create(organizationId, request).body();
-    }
-
-    /**
-     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
-     */
-    public PlacementFormatUnion create(
-            String organizationId, CreatePlacementRequestBody request, RequestOptions requestOptions) {
-        return this.rawClient.create(organizationId, request, requestOptions).body();
     }
 
     /**
@@ -73,6 +60,21 @@ public class PlacementsClient {
     public PlacementListResponse list(
             String organizationId, ListPlacementsRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(organizationId, request, requestOptions).body();
+    }
+
+    /**
+     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
+     */
+    public PlacementFormatUnion create(String organizationId, CreatePlacementRequestBody request) {
+        return this.rawClient.create(organizationId, request).body();
+    }
+
+    /**
+     * Create a placement for the organization. Use type &quot;placement&quot; for standard placements (requires name and availableSlots), &quot;placementPushNotification&quot; for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), &quot;placementEmail&quot; for email placements (requires name, cadence, and availableSlots), &quot;placementBatchActivation&quot; for batch-activation placements (requires name, refreshInterval, and slots), or &quot;placementGroup&quot; for group placements (requires name and slots).
+     */
+    public PlacementFormatUnion create(
+            String organizationId, CreatePlacementRequestBody request, RequestOptions requestOptions) {
+        return this.rawClient.create(organizationId, request, requestOptions).body();
     }
 
     /**
@@ -139,6 +141,23 @@ public class PlacementsClient {
     public DeleteResourceResponse delete(String organizationId, String placementId, RequestOptions requestOptions) {
         return this.rawClient
                 .delete(organizationId, placementId, requestOptions)
+                .body();
+    }
+
+    /**
+     * Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of <code>placementId</code> or <code>offerIds</code> (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a <code>Retry-After</code> header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+     */
+    public OnDemandPlacementResponse createOnDemand(String organizationId, CreateOnDemandPlacementRequestBody request) {
+        return this.rawClient.createOnDemand(organizationId, request).body();
+    }
+
+    /**
+     * Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of <code>placementId</code> or <code>offerIds</code> (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a <code>Retry-After</code> header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+     */
+    public OnDemandPlacementResponse createOnDemand(
+            String organizationId, CreateOnDemandPlacementRequestBody request, RequestOptions requestOptions) {
+        return this.rawClient
+                .createOnDemand(organizationId, request, requestOptions)
                 .body();
     }
 }

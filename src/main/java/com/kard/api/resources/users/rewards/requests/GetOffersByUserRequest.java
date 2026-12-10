@@ -26,6 +26,8 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetOffersByUserRequest.Builder.class)
 public final class GetOffersByUserRequest {
+    private final Optional<List<PurchaseChannel>> filterPurchaseChannel;
+
     private final Optional<List<OfferSortOptions>> sort;
 
     private final Optional<List<String>> include;
@@ -40,15 +42,18 @@ public final class GetOffersByUserRequest {
 
     private final Optional<String> filterSearch;
 
-    private final Optional<List<PurchaseChannel>> filterPurchaseChannel;
-
     private final Optional<CategoryOption> filterCategory;
 
     private final Optional<Boolean> filterIsTargeted;
 
+    private final Optional<Boolean> filterHasInteracted;
+
+    private final Optional<Boolean> includeWebViewLinks;
+
     private final Map<String, Object> additionalProperties;
 
     private GetOffersByUserRequest(
+            Optional<List<PurchaseChannel>> filterPurchaseChannel,
             Optional<List<OfferSortOptions>> sort,
             Optional<List<String>> include,
             Optional<List<ComponentType>> supportedComponents,
@@ -56,10 +61,12 @@ public final class GetOffersByUserRequest {
             Optional<String> pageAfter,
             Optional<String> pageBefore,
             Optional<String> filterSearch,
-            Optional<List<PurchaseChannel>> filterPurchaseChannel,
             Optional<CategoryOption> filterCategory,
             Optional<Boolean> filterIsTargeted,
+            Optional<Boolean> filterHasInteracted,
+            Optional<Boolean> includeWebViewLinks,
             Map<String, Object> additionalProperties) {
+        this.filterPurchaseChannel = filterPurchaseChannel;
         this.sort = sort;
         this.include = include;
         this.supportedComponents = supportedComponents;
@@ -67,10 +74,16 @@ public final class GetOffersByUserRequest {
         this.pageAfter = pageAfter;
         this.pageBefore = pageBefore;
         this.filterSearch = filterSearch;
-        this.filterPurchaseChannel = filterPurchaseChannel;
         this.filterCategory = filterCategory;
         this.filterIsTargeted = filterIsTargeted;
+        this.filterHasInteracted = filterHasInteracted;
+        this.includeWebViewLinks = includeWebViewLinks;
         this.additionalProperties = additionalProperties;
+    }
+
+    @JsonIgnore
+    public Optional<List<PurchaseChannel>> getFilterPurchaseChannel() {
+        return filterPurchaseChannel;
     }
 
     /**
@@ -121,11 +134,6 @@ public final class GetOffersByUserRequest {
     }
 
     @JsonIgnore
-    public Optional<List<PurchaseChannel>> getFilterPurchaseChannel() {
-        return filterPurchaseChannel;
-    }
-
-    @JsonIgnore
     public Optional<CategoryOption> getFilterCategory() {
         return filterCategory;
     }
@@ -133,6 +141,22 @@ public final class GetOffersByUserRequest {
     @JsonIgnore
     public Optional<Boolean> getFilterIsTargeted() {
         return filterIsTargeted;
+    }
+
+    /**
+     * @return When <code>true</code>, returns only offers the user has interacted with. First come offers that require an <code>ACTIVATE</code> attribution event and that the user has activated. Then come offers that require attribution with only an <code>IMPRESSION</code> event: viewing them through this endpoint logs that impression, so they need no prior event. When <code>false</code> or omitted, no interaction filter applies.
+     */
+    @JsonIgnore
+    public Optional<Boolean> getFilterHasInteracted() {
+        return filterHasInteracted;
+    }
+
+    /**
+     * @return When <code>true</code>, each <code>standardOffer</code> resource carries a <code>links.details</code> URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append <code>&amp;source=EMAIL</code> (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+     */
+    @JsonIgnore
+    public Optional<Boolean> getIncludeWebViewLinks() {
+        return includeWebViewLinks;
     }
 
     @java.lang.Override
@@ -147,21 +171,24 @@ public final class GetOffersByUserRequest {
     }
 
     private boolean equalTo(GetOffersByUserRequest other) {
-        return sort.equals(other.sort)
+        return filterPurchaseChannel.equals(other.filterPurchaseChannel)
+                && sort.equals(other.sort)
                 && include.equals(other.include)
                 && supportedComponents.equals(other.supportedComponents)
                 && pageSize.equals(other.pageSize)
                 && pageAfter.equals(other.pageAfter)
                 && pageBefore.equals(other.pageBefore)
                 && filterSearch.equals(other.filterSearch)
-                && filterPurchaseChannel.equals(other.filterPurchaseChannel)
                 && filterCategory.equals(other.filterCategory)
-                && filterIsTargeted.equals(other.filterIsTargeted);
+                && filterIsTargeted.equals(other.filterIsTargeted)
+                && filterHasInteracted.equals(other.filterHasInteracted)
+                && includeWebViewLinks.equals(other.includeWebViewLinks);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
+                this.filterPurchaseChannel,
                 this.sort,
                 this.include,
                 this.supportedComponents,
@@ -169,9 +196,10 @@ public final class GetOffersByUserRequest {
                 this.pageAfter,
                 this.pageBefore,
                 this.filterSearch,
-                this.filterPurchaseChannel,
                 this.filterCategory,
-                this.filterIsTargeted);
+                this.filterIsTargeted,
+                this.filterHasInteracted,
+                this.includeWebViewLinks);
     }
 
     @java.lang.Override
@@ -185,6 +213,8 @@ public final class GetOffersByUserRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
+        private Optional<List<PurchaseChannel>> filterPurchaseChannel = Optional.empty();
+
         private Optional<List<OfferSortOptions>> sort = Optional.empty();
 
         private Optional<List<String>> include = Optional.empty();
@@ -199,11 +229,13 @@ public final class GetOffersByUserRequest {
 
         private Optional<String> filterSearch = Optional.empty();
 
-        private Optional<List<PurchaseChannel>> filterPurchaseChannel = Optional.empty();
-
         private Optional<CategoryOption> filterCategory = Optional.empty();
 
         private Optional<Boolean> filterIsTargeted = Optional.empty();
+
+        private Optional<Boolean> filterHasInteracted = Optional.empty();
+
+        private Optional<Boolean> includeWebViewLinks = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -211,6 +243,7 @@ public final class GetOffersByUserRequest {
         private Builder() {}
 
         public Builder from(GetOffersByUserRequest other) {
+            filterPurchaseChannel(other.getFilterPurchaseChannel());
             sort(other.getSort());
             include(other.getInclude());
             supportedComponents(other.getSupportedComponents());
@@ -218,9 +251,26 @@ public final class GetOffersByUserRequest {
             pageAfter(other.getPageAfter());
             pageBefore(other.getPageBefore());
             filterSearch(other.getFilterSearch());
-            filterPurchaseChannel(other.getFilterPurchaseChannel());
             filterCategory(other.getFilterCategory());
             filterIsTargeted(other.getFilterIsTargeted());
+            filterHasInteracted(other.getFilterHasInteracted());
+            includeWebViewLinks(other.getIncludeWebViewLinks());
+            return this;
+        }
+
+        @JsonSetter(value = "filter[purchaseChannel]", nulls = Nulls.SKIP)
+        public Builder filterPurchaseChannel(Optional<List<PurchaseChannel>> filterPurchaseChannel) {
+            this.filterPurchaseChannel = filterPurchaseChannel;
+            return this;
+        }
+
+        public Builder filterPurchaseChannel(List<PurchaseChannel> filterPurchaseChannel) {
+            this.filterPurchaseChannel = Optional.ofNullable(filterPurchaseChannel);
+            return this;
+        }
+
+        public Builder filterPurchaseChannel(PurchaseChannel filterPurchaseChannel) {
+            this.filterPurchaseChannel = Optional.of(Collections.singletonList(filterPurchaseChannel));
             return this;
         }
 
@@ -328,17 +378,6 @@ public final class GetOffersByUserRequest {
             return this;
         }
 
-        @JsonSetter(value = "filter[purchaseChannel]", nulls = Nulls.SKIP)
-        public Builder filterPurchaseChannel(Optional<List<PurchaseChannel>> filterPurchaseChannel) {
-            this.filterPurchaseChannel = filterPurchaseChannel;
-            return this;
-        }
-
-        public Builder filterPurchaseChannel(List<PurchaseChannel> filterPurchaseChannel) {
-            this.filterPurchaseChannel = Optional.ofNullable(filterPurchaseChannel);
-            return this;
-        }
-
         @JsonSetter(value = "filter[category]", nulls = Nulls.SKIP)
         public Builder filterCategory(Optional<CategoryOption> filterCategory) {
             this.filterCategory = filterCategory;
@@ -361,8 +400,37 @@ public final class GetOffersByUserRequest {
             return this;
         }
 
+        /**
+         * <p>When <code>true</code>, returns only offers the user has interacted with. First come offers that require an <code>ACTIVATE</code> attribution event and that the user has activated. Then come offers that require attribution with only an <code>IMPRESSION</code> event: viewing them through this endpoint logs that impression, so they need no prior event. When <code>false</code> or omitted, no interaction filter applies.</p>
+         */
+        @JsonSetter(value = "filter[hasInteracted]", nulls = Nulls.SKIP)
+        public Builder filterHasInteracted(Optional<Boolean> filterHasInteracted) {
+            this.filterHasInteracted = filterHasInteracted;
+            return this;
+        }
+
+        public Builder filterHasInteracted(Boolean filterHasInteracted) {
+            this.filterHasInteracted = Optional.ofNullable(filterHasInteracted);
+            return this;
+        }
+
+        /**
+         * <p>When <code>true</code>, each <code>standardOffer</code> resource carries a <code>links.details</code> URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append <code>&amp;source=EMAIL</code> (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.</p>
+         */
+        @JsonSetter(value = "includeWebViewLinks", nulls = Nulls.SKIP)
+        public Builder includeWebViewLinks(Optional<Boolean> includeWebViewLinks) {
+            this.includeWebViewLinks = includeWebViewLinks;
+            return this;
+        }
+
+        public Builder includeWebViewLinks(Boolean includeWebViewLinks) {
+            this.includeWebViewLinks = Optional.ofNullable(includeWebViewLinks);
+            return this;
+        }
+
         public GetOffersByUserRequest build() {
             return new GetOffersByUserRequest(
+                    filterPurchaseChannel,
                     sort,
                     include,
                     supportedComponents,
@@ -370,9 +438,10 @@ public final class GetOffersByUserRequest {
                     pageAfter,
                     pageBefore,
                     filterSearch,
-                    filterPurchaseChannel,
                     filterCategory,
                     filterIsTargeted,
+                    filterHasInteracted,
+                    includeWebViewLinks,
                     additionalProperties);
         }
 

@@ -38,6 +38,10 @@ public final class PayoutReconciliationFileData {
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return Unique identifier for this event. Stable across retries of the same event, including a redelivered
+     * storage event. A file regenerated under the same name is a new event with a new id.
+     */
     @JsonProperty("id")
     public String getId() {
         return id;
@@ -83,6 +87,10 @@ public final class PayoutReconciliationFileData {
     }
 
     public interface IdStage {
+        /**
+         * <p>Unique identifier for this event. Stable across retries of the same event, including a redelivered
+         * storage event. A file regenerated under the same name is a new event with a new id.</p>
+         */
         AttributesStage id(@NotNull String id);
 
         Builder from(PayoutReconciliationFileData other);
@@ -125,6 +133,13 @@ public final class PayoutReconciliationFileData {
             return this;
         }
 
+        /**
+         * <p>Unique identifier for this event. Stable across retries of the same event, including a redelivered
+         * storage event. A file regenerated under the same name is a new event with a new id.</p>
+         * <p>Unique identifier for this event. Stable across retries of the same event, including a redelivered
+         * storage event. A file regenerated under the same name is a new event with a new id.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("id")
         public AttributesStage id(@NotNull String id) {

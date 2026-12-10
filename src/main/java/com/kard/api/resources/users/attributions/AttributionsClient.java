@@ -7,10 +7,10 @@ import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
 import com.kard.api.resources.users.attributions.requests.ActivateOfferRequest;
 import com.kard.api.resources.users.attributions.requests.BoostOfferRequest;
+import com.kard.api.resources.users.attributions.requests.CreateAttributionRequestObject;
 import com.kard.api.resources.users.attributions.types.ActivateOfferResponse;
 import com.kard.api.resources.users.attributions.types.ActivatePlacementSlotResponse;
 import com.kard.api.resources.users.attributions.types.BoostOfferResponse;
-import com.kard.api.resources.users.attributions.types.CreateAttributionRequestObject;
 import com.kard.api.resources.users.attributions.types.CreateAttributionResponse;
 
 public class AttributionsClient {

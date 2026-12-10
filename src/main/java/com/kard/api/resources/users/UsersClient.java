@@ -8,10 +8,10 @@ import com.kard.api.core.RequestOptions;
 import com.kard.api.core.Suppliers;
 import com.kard.api.resources.users.attributions.AttributionsClient;
 import com.kard.api.resources.users.auth.AuthClient;
+import com.kard.api.resources.users.requests.UpdateUserObject;
 import com.kard.api.resources.users.rewards.RewardsClient;
 import com.kard.api.resources.users.types.CreateUsersObject;
 import com.kard.api.resources.users.types.DeleteUserResponseObject;
-import com.kard.api.resources.users.types.UpdateUserObject;
 import com.kard.api.resources.users.types.UserResponseObject;
 import java.util.function.Supplier;
 
@@ -60,6 +60,24 @@ public class UsersClient {
     }
 
     /**
+     * Call this endpoint to fetch the details on a specified user.<br/>
+     * <br/>
+     * <b>Required scopes:</b>  <code>user:read</code>
+     */
+    public UserResponseObject get(String organizationId, String userId) {
+        return this.rawClient.get(organizationId, userId).body();
+    }
+
+    /**
+     * Call this endpoint to fetch the details on a specified user.<br/>
+     * <br/>
+     * <b>Required scopes:</b>  <code>user:read</code>
+     */
+    public UserResponseObject get(String organizationId, String userId, RequestOptions requestOptions) {
+        return this.rawClient.get(organizationId, userId, requestOptions).body();
+    }
+
+    /**
      * Call this endpoint to update the details on a specified user.<br/>
      * <p><b>Required scopes:</b> <code>user:update</code></p>
      */
@@ -92,24 +110,6 @@ public class UsersClient {
      */
     public DeleteUserResponseObject delete(String organizationId, String userId, RequestOptions requestOptions) {
         return this.rawClient.delete(organizationId, userId, requestOptions).body();
-    }
-
-    /**
-     * Call this endpoint to fetch the details on a specified user.<br/>
-     * <br/>
-     * <b>Required scopes:</b>  <code>user:read</code>
-     */
-    public UserResponseObject get(String organizationId, String userId) {
-        return this.rawClient.get(organizationId, userId).body();
-    }
-
-    /**
-     * Call this endpoint to fetch the details on a specified user.<br/>
-     * <br/>
-     * <b>Required scopes:</b>  <code>user:read</code>
-     */
-    public UserResponseObject get(String organizationId, String userId, RequestOptions requestOptions) {
-        return this.rawClient.get(organizationId, userId, requestOptions).body();
     }
 
     public AttributionsClient attributions() {

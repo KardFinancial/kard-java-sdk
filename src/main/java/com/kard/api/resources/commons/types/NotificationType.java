@@ -15,11 +15,17 @@ public final class NotificationType {
     public static final NotificationType EARNED_REWARD_REJECTED =
             new NotificationType(Value.EARNED_REWARD_REJECTED, "earnedRewardRejected");
 
+    public static final NotificationType USER_TRANSFER_UPDATE =
+            new NotificationType(Value.USER_TRANSFER_UPDATE, "userTransferUpdate");
+
     public static final NotificationType EARNED_REWARD_APPROVED =
             new NotificationType(Value.EARNED_REWARD_APPROVED, "earnedRewardApproved");
 
     public static final NotificationType EMAIL_NOTIFICATION_PLACEMENT_FILE =
             new NotificationType(Value.EMAIL_NOTIFICATION_PLACEMENT_FILE, "emailNotificationPlacementFile");
+
+    public static final NotificationType ATTRIBUTION_EVENTS_FILE =
+            new NotificationType(Value.ATTRIBUTION_EVENTS_FILE, "attributionEventsFile");
 
     public static final NotificationType FILE_PROCESSING_RESULT =
             new NotificationType(Value.FILE_PROCESSING_RESULT, "fileProcessingResult");
@@ -68,10 +74,14 @@ public final class NotificationType {
                 return visitor.visitEarnedRewardSettled();
             case EARNED_REWARD_REJECTED:
                 return visitor.visitEarnedRewardRejected();
+            case USER_TRANSFER_UPDATE:
+                return visitor.visitUserTransferUpdate();
             case EARNED_REWARD_APPROVED:
                 return visitor.visitEarnedRewardApproved();
             case EMAIL_NOTIFICATION_PLACEMENT_FILE:
                 return visitor.visitEmailNotificationPlacementFile();
+            case ATTRIBUTION_EVENTS_FILE:
+                return visitor.visitAttributionEventsFile();
             case FILE_PROCESSING_RESULT:
                 return visitor.visitFileProcessingResult();
             case PUSH_NOTIFICATION_PLACEMENT_FILE:
@@ -93,10 +103,14 @@ public final class NotificationType {
                 return EARNED_REWARD_SETTLED;
             case "earnedRewardRejected":
                 return EARNED_REWARD_REJECTED;
+            case "userTransferUpdate":
+                return USER_TRANSFER_UPDATE;
             case "earnedRewardApproved":
                 return EARNED_REWARD_APPROVED;
             case "emailNotificationPlacementFile":
                 return EMAIL_NOTIFICATION_PLACEMENT_FILE;
+            case "attributionEventsFile":
+                return ATTRIBUTION_EVENTS_FILE;
             case "fileProcessingResult":
                 return FILE_PROCESSING_RESULT;
             case "pushNotificationPlacementFile":
@@ -125,6 +139,10 @@ public final class NotificationType {
 
         PAYOUT_RECONCILIATION_FILE,
 
+        ATTRIBUTION_EVENTS_FILE,
+
+        USER_TRANSFER_UPDATE,
+
         UNKNOWN
     }
 
@@ -144,6 +162,10 @@ public final class NotificationType {
         T visitEmailNotificationPlacementFile();
 
         T visitPayoutReconciliationFile();
+
+        T visitAttributionEventsFile();
+
+        T visitUserTransferUpdate();
 
         T visitUnknown(String unknownType);
     }

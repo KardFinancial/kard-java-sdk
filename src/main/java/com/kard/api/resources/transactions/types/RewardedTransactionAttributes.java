@@ -37,6 +37,8 @@ public final class RewardedTransactionAttributes {
 
     private final Optional<OfferComponents> components;
 
+    private final Optional<String> surveyUrl;
+
     private final Map<String, Object> additionalProperties;
 
     private RewardedTransactionAttributes(
@@ -47,6 +49,7 @@ public final class RewardedTransactionAttributes {
             CommissionEarnedDetails commissionEarned,
             Optional<OffsetDateTime> payoutTimestamp,
             Optional<OfferComponents> components,
+            Optional<String> surveyUrl,
             Map<String, Object> additionalProperties) {
         this.transactionId = transactionId;
         this.transactionAmountInCents = transactionAmountInCents;
@@ -55,6 +58,7 @@ public final class RewardedTransactionAttributes {
         this.commissionEarned = commissionEarned;
         this.payoutTimestamp = payoutTimestamp;
         this.components = components;
+        this.surveyUrl = surveyUrl;
         this.additionalProperties = additionalProperties;
     }
 
@@ -119,6 +123,14 @@ public final class RewardedTransactionAttributes {
         return components;
     }
 
+    /**
+     * @return Post experience survey URL, if available. This will be present for rewards associated with local offers.
+     */
+    @JsonProperty("surveyUrl")
+    public Optional<String> getSurveyUrl() {
+        return surveyUrl;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -137,7 +149,8 @@ public final class RewardedTransactionAttributes {
                 && paidToIssuer.equals(other.paidToIssuer)
                 && commissionEarned.equals(other.commissionEarned)
                 && payoutTimestamp.equals(other.payoutTimestamp)
-                && components.equals(other.components);
+                && components.equals(other.components)
+                && surveyUrl.equals(other.surveyUrl);
     }
 
     @java.lang.Override
@@ -149,7 +162,8 @@ public final class RewardedTransactionAttributes {
                 this.paidToIssuer,
                 this.commissionEarned,
                 this.payoutTimestamp,
-                this.components);
+                this.components,
+                this.surveyUrl);
     }
 
     @java.lang.Override
@@ -215,6 +229,13 @@ public final class RewardedTransactionAttributes {
         _FinalStage components(Optional<OfferComponents> components);
 
         _FinalStage components(OfferComponents components);
+
+        /**
+         * <p>Post experience survey URL, if available. This will be present for rewards associated with local offers.</p>
+         */
+        _FinalStage surveyUrl(Optional<String> surveyUrl);
+
+        _FinalStage surveyUrl(String surveyUrl);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -235,6 +256,8 @@ public final class RewardedTransactionAttributes {
 
         private CommissionEarnedDetails commissionEarned;
 
+        private Optional<String> surveyUrl = Optional.empty();
+
         private Optional<OfferComponents> components = Optional.empty();
 
         private Optional<OffsetDateTime> payoutTimestamp = Optional.empty();
@@ -253,6 +276,7 @@ public final class RewardedTransactionAttributes {
             commissionEarned(other.getCommissionEarned());
             payoutTimestamp(other.getPayoutTimestamp());
             components(other.getComponents());
+            surveyUrl(other.getSurveyUrl());
             return this;
         }
 
@@ -313,6 +337,26 @@ public final class RewardedTransactionAttributes {
         }
 
         /**
+         * <p>Post experience survey URL, if available. This will be present for rewards associated with local offers.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage surveyUrl(String surveyUrl) {
+            this.surveyUrl = Optional.ofNullable(surveyUrl);
+            return this;
+        }
+
+        /**
+         * <p>Post experience survey URL, if available. This will be present for rewards associated with local offers.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "surveyUrl", nulls = Nulls.SKIP)
+        public _FinalStage surveyUrl(Optional<String> surveyUrl) {
+            this.surveyUrl = surveyUrl;
+            return this;
+        }
+
+        /**
          * <p>UI component data for the reward, built from the offer state persisted on the matched transaction (e.g. a progress bar for progressive and punch-card offers). Omitted when the reward carries no persisted state.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -362,6 +406,7 @@ public final class RewardedTransactionAttributes {
                     commissionEarned,
                     payoutTimestamp,
                     components,
+                    surveyUrl,
                     additionalProperties);
         }
 

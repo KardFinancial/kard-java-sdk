@@ -54,6 +54,8 @@ public final class GetLocationsByUserRequest {
 
     private final Optional<Integer> filterRadius;
 
+    private final Optional<Boolean> includeWebViewLinks;
+
     private final Map<String, Object> additionalProperties;
 
     private GetLocationsByUserRequest(
@@ -71,6 +73,7 @@ public final class GetLocationsByUserRequest {
             Optional<Double> filterLongitude,
             Optional<Double> filterLatitude,
             Optional<Integer> filterRadius,
+            Optional<Boolean> includeWebViewLinks,
             Map<String, Object> additionalProperties) {
         this.sort = sort;
         this.include = include;
@@ -86,6 +89,7 @@ public final class GetLocationsByUserRequest {
         this.filterLongitude = filterLongitude;
         this.filterLatitude = filterLatitude;
         this.filterRadius = filterRadius;
+        this.includeWebViewLinks = includeWebViewLinks;
         this.additionalProperties = additionalProperties;
     }
 
@@ -186,6 +190,14 @@ public final class GetLocationsByUserRequest {
         return filterRadius;
     }
 
+    /**
+     * @return When <code>true</code>, each included <code>standardOffer</code> resource carries a <code>links.details</code> URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires <code>include=offers</code>. Append <code>&amp;source=EMAIL</code> (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+     */
+    @JsonIgnore
+    public Optional<Boolean> getIncludeWebViewLinks() {
+        return includeWebViewLinks;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -211,7 +223,8 @@ public final class GetLocationsByUserRequest {
                 && filterCategory.equals(other.filterCategory)
                 && filterLongitude.equals(other.filterLongitude)
                 && filterLatitude.equals(other.filterLatitude)
-                && filterRadius.equals(other.filterRadius);
+                && filterRadius.equals(other.filterRadius)
+                && includeWebViewLinks.equals(other.includeWebViewLinks);
     }
 
     @java.lang.Override
@@ -230,7 +243,8 @@ public final class GetLocationsByUserRequest {
                 this.filterCategory,
                 this.filterLongitude,
                 this.filterLatitude,
-                this.filterRadius);
+                this.filterRadius,
+                this.includeWebViewLinks);
     }
 
     @java.lang.Override
@@ -272,6 +286,8 @@ public final class GetLocationsByUserRequest {
 
         private Optional<Integer> filterRadius = Optional.empty();
 
+        private Optional<Boolean> includeWebViewLinks = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -292,6 +308,7 @@ public final class GetLocationsByUserRequest {
             filterLongitude(other.getFilterLongitude());
             filterLatitude(other.getFilterLatitude());
             filterRadius(other.getFilterRadius());
+            includeWebViewLinks(other.getIncludeWebViewLinks());
             return this;
         }
 
@@ -491,6 +508,20 @@ public final class GetLocationsByUserRequest {
             return this;
         }
 
+        /**
+         * <p>When <code>true</code>, each included <code>standardOffer</code> resource carries a <code>links.details</code> URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires <code>include=offers</code>. Append <code>&amp;source=EMAIL</code> (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.</p>
+         */
+        @JsonSetter(value = "includeWebViewLinks", nulls = Nulls.SKIP)
+        public Builder includeWebViewLinks(Optional<Boolean> includeWebViewLinks) {
+            this.includeWebViewLinks = includeWebViewLinks;
+            return this;
+        }
+
+        public Builder includeWebViewLinks(Boolean includeWebViewLinks) {
+            this.includeWebViewLinks = Optional.ofNullable(includeWebViewLinks);
+            return this;
+        }
+
         public GetLocationsByUserRequest build() {
             return new GetLocationsByUserRequest(
                     sort,
@@ -507,6 +538,7 @@ public final class GetLocationsByUserRequest {
                     filterLongitude,
                     filterLatitude,
                     filterRadius,
+                    includeWebViewLinks,
                     additionalProperties);
         }
 

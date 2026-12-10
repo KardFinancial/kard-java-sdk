@@ -9,11 +9,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.kard.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -21,11 +23,12 @@ import org.jetbrains.annotations.NotNull;
 public final class NotificationMetadata {
     private final String issuerId;
 
-    private final String issuerName;
+    private final Optional<String> issuerName;
 
     private final Map<String, Object> additionalProperties;
 
-    private NotificationMetadata(String issuerId, String issuerName, Map<String, Object> additionalProperties) {
+    private NotificationMetadata(
+            String issuerId, Optional<String> issuerName, Map<String, Object> additionalProperties) {
         this.issuerId = issuerId;
         this.issuerName = issuerName;
         this.additionalProperties = additionalProperties;
@@ -36,8 +39,11 @@ public final class NotificationMetadata {
         return issuerId;
     }
 
+    /**
+     * @return Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by <code>issuerId</code> first.
+     */
     @JsonProperty("issuerName")
-    public String getIssuerName() {
+    public Optional<String> getIssuerName() {
         return issuerName;
     }
 
@@ -71,13 +77,9 @@ public final class NotificationMetadata {
     }
 
     public interface IssuerIdStage {
-        IssuerNameStage issuerId(@NotNull String issuerId);
+        _FinalStage issuerId(@NotNull String issuerId);
 
         Builder from(NotificationMetadata other);
-    }
-
-    public interface IssuerNameStage {
-        _FinalStage issuerName(@NotNull String issuerName);
     }
 
     public interface _FinalStage {
@@ -86,13 +88,20 @@ public final class NotificationMetadata {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by <code>issuerId</code> first.</p>
+         */
+        _FinalStage issuerName(Optional<String> issuerName);
+
+        _FinalStage issuerName(String issuerName);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements IssuerIdStage, IssuerNameStage, _FinalStage {
+    public static final class Builder implements IssuerIdStage, _FinalStage {
         private String issuerId;
 
-        private String issuerName;
+        private Optional<String> issuerName = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -108,15 +117,28 @@ public final class NotificationMetadata {
 
         @java.lang.Override
         @JsonSetter("issuerId")
-        public IssuerNameStage issuerId(@NotNull String issuerId) {
+        public _FinalStage issuerId(@NotNull String issuerId) {
             this.issuerId = Objects.requireNonNull(issuerId, "issuerId must not be null");
             return this;
         }
 
+        /**
+         * <p>Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by <code>issuerId</code> first.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
-        @JsonSetter("issuerName")
-        public _FinalStage issuerName(@NotNull String issuerName) {
-            this.issuerName = Objects.requireNonNull(issuerName, "issuerName must not be null");
+        public _FinalStage issuerName(String issuerName) {
+            this.issuerName = Optional.ofNullable(issuerName);
+            return this;
+        }
+
+        /**
+         * <p>Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by <code>issuerId</code> first.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "issuerName", nulls = Nulls.SKIP)
+        public _FinalStage issuerName(Optional<String> issuerName) {
+            this.issuerName = issuerName;
             return this;
         }
 

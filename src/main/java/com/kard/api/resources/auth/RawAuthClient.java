@@ -35,8 +35,7 @@ public class RawAuthClient {
     public KardApiHttpResponse<TokenResponse> getToken(GetTokenRequest request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
-                .addPathSegments("v2/auth")
-                .addPathSegments("token");
+                .addPathSegments("v2/auth/token");
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
@@ -55,9 +54,9 @@ public class RawAuthClient {
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Accept", "application/json");
-        if (request.getXKardTargetIssuer().isPresent()) {
+        if (request.getKardTargetIssuer().isPresent()) {
             _requestBuilder.addHeader(
-                    "X-Kard-Target-Issuer", request.getXKardTargetIssuer().get());
+                    "X-Kard-Target-Issuer", request.getKardTargetIssuer().get());
         }
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();

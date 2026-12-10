@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = OfferRelationship.Builder.class)
-public final class OfferRelationship implements IOfferRelationship {
+public final class OfferRelationship {
     private final RelationshipMultiple offers;
 
     private final RelationshipMultiple category;
@@ -34,13 +34,11 @@ public final class OfferRelationship implements IOfferRelationship {
     }
 
     @JsonProperty("offers")
-    @java.lang.Override
     public RelationshipMultiple getOffers() {
         return offers;
     }
 
     @JsonProperty("category")
-    @java.lang.Override
     public RelationshipMultiple getCategory() {
         return category;
     }

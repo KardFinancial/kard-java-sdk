@@ -12,16 +12,17 @@ import com.kard.api.core.MediaTypes;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.QueryStringMapper;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
 import com.kard.api.resources.users.attributions.requests.ActivateOfferRequest;
 import com.kard.api.resources.users.attributions.requests.BoostOfferRequest;
+import com.kard.api.resources.users.attributions.requests.CreateAttributionRequestObject;
 import com.kard.api.resources.users.attributions.types.ActivateOfferResponse;
 import com.kard.api.resources.users.attributions.types.ActivatePlacementSlotResponse;
 import com.kard.api.resources.users.attributions.types.BoostOfferResponse;
-import com.kard.api.resources.users.attributions.types.CreateAttributionRequestObject;
 import com.kard.api.resources.users.attributions.types.CreateAttributionResponse;
 import java.io.IOException;
 import okhttp3.Headers;
@@ -98,10 +99,13 @@ public class RawAttributionsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -201,10 +205,13 @@ public class RawAttributionsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -304,10 +311,13 @@ public class RawAttributionsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -386,10 +396,13 @@ public class RawAttributionsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(

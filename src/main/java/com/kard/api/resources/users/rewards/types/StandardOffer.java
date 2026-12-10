@@ -23,20 +23,24 @@ import org.jetbrains.annotations.NotNull;
 public final class StandardOffer implements IStandardOfferCore {
     private final String id;
 
-    private final StandardOfferFields attributes;
+    private final OfferCommonFields attributes;
 
-    private final Optional<EligibilityOfferRelationship> relationships;
+    private final Optional<CategoryRelationshipObject> relationships;
+
+    private final Optional<OfferLinks> links;
 
     private final Map<String, Object> additionalProperties;
 
     private StandardOffer(
             String id,
-            StandardOfferFields attributes,
-            Optional<EligibilityOfferRelationship> relationships,
+            OfferCommonFields attributes,
+            Optional<CategoryRelationshipObject> relationships,
+            Optional<OfferLinks> links,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.attributes = attributes;
         this.relationships = relationships;
+        this.links = links;
         this.additionalProperties = additionalProperties;
     }
 
@@ -51,13 +55,21 @@ public final class StandardOffer implements IStandardOfferCore {
 
     @JsonProperty("attributes")
     @java.lang.Override
-    public StandardOfferFields getAttributes() {
+    public OfferCommonFields getAttributes() {
         return attributes;
     }
 
     @JsonProperty("relationships")
-    public Optional<EligibilityOfferRelationship> getRelationships() {
+    public Optional<CategoryRelationshipObject> getRelationships() {
         return relationships;
+    }
+
+    /**
+     * @return Links for the offer. Returned only when the request sets <code>includeWebViewLinks=true</code> on Get Offers By User, Get Placement Content, or Get Locations By User.
+     */
+    @JsonProperty("links")
+    public Optional<OfferLinks> getLinks() {
+        return links;
     }
 
     @java.lang.Override
@@ -72,12 +84,15 @@ public final class StandardOffer implements IStandardOfferCore {
     }
 
     private boolean equalTo(StandardOffer other) {
-        return id.equals(other.id) && attributes.equals(other.attributes) && relationships.equals(other.relationships);
+        return id.equals(other.id)
+                && attributes.equals(other.attributes)
+                && relationships.equals(other.relationships)
+                && links.equals(other.links);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.id, this.attributes, this.relationships);
+        return Objects.hash(this.id, this.attributes, this.relationships, this.links);
     }
 
     @java.lang.Override
@@ -99,7 +114,7 @@ public final class StandardOffer implements IStandardOfferCore {
     }
 
     public interface AttributesStage {
-        _FinalStage attributes(@NotNull StandardOfferFields attributes);
+        _FinalStage attributes(@NotNull OfferCommonFields attributes);
     }
 
     public interface _FinalStage {
@@ -109,18 +124,27 @@ public final class StandardOffer implements IStandardOfferCore {
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
-        _FinalStage relationships(Optional<EligibilityOfferRelationship> relationships);
+        _FinalStage relationships(Optional<CategoryRelationshipObject> relationships);
 
-        _FinalStage relationships(EligibilityOfferRelationship relationships);
+        _FinalStage relationships(CategoryRelationshipObject relationships);
+
+        /**
+         * <p>Links for the offer. Returned only when the request sets <code>includeWebViewLinks=true</code> on Get Offers By User, Get Placement Content, or Get Locations By User.</p>
+         */
+        _FinalStage links(Optional<OfferLinks> links);
+
+        _FinalStage links(OfferLinks links);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IdStage, AttributesStage, _FinalStage {
         private String id;
 
-        private StandardOfferFields attributes;
+        private OfferCommonFields attributes;
 
-        private Optional<EligibilityOfferRelationship> relationships = Optional.empty();
+        private Optional<OfferLinks> links = Optional.empty();
+
+        private Optional<CategoryRelationshipObject> relationships = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -132,6 +156,7 @@ public final class StandardOffer implements IStandardOfferCore {
             id(other.getId());
             attributes(other.getAttributes());
             relationships(other.getRelationships());
+            links(other.getLinks());
             return this;
         }
 
@@ -149,27 +174,47 @@ public final class StandardOffer implements IStandardOfferCore {
 
         @java.lang.Override
         @JsonSetter("attributes")
-        public _FinalStage attributes(@NotNull StandardOfferFields attributes) {
+        public _FinalStage attributes(@NotNull OfferCommonFields attributes) {
             this.attributes = Objects.requireNonNull(attributes, "attributes must not be null");
             return this;
         }
 
+        /**
+         * <p>Links for the offer. Returned only when the request sets <code>includeWebViewLinks=true</code> on Get Offers By User, Get Placement Content, or Get Locations By User.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
-        public _FinalStage relationships(EligibilityOfferRelationship relationships) {
+        public _FinalStage links(OfferLinks links) {
+            this.links = Optional.ofNullable(links);
+            return this;
+        }
+
+        /**
+         * <p>Links for the offer. Returned only when the request sets <code>includeWebViewLinks=true</code> on Get Offers By User, Get Placement Content, or Get Locations By User.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "links", nulls = Nulls.SKIP)
+        public _FinalStage links(Optional<OfferLinks> links) {
+            this.links = links;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage relationships(CategoryRelationshipObject relationships) {
             this.relationships = Optional.ofNullable(relationships);
             return this;
         }
 
         @java.lang.Override
         @JsonSetter(value = "relationships", nulls = Nulls.SKIP)
-        public _FinalStage relationships(Optional<EligibilityOfferRelationship> relationships) {
+        public _FinalStage relationships(Optional<CategoryRelationshipObject> relationships) {
             this.relationships = relationships;
             return this;
         }
 
         @java.lang.Override
         public StandardOffer build() {
-            return new StandardOffer(id, attributes, relationships, additionalProperties);
+            return new StandardOffer(id, attributes, relationships, links, additionalProperties);
         }
 
         @java.lang.Override

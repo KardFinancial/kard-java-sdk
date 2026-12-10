@@ -11,17 +11,16 @@ import com.kard.api.core.KardApiHttpResponse;
 import com.kard.api.core.MediaTypes;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.ConflictError;
-import com.kard.api.resources.commons.errors.DoesNotExistError;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.ConflictError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.NotFoundError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
-import com.kard.api.resources.users.errors.MultiStatus;
-import com.kard.api.resources.users.types.CreateUsersMultiStatusResponse;
+import com.kard.api.resources.users.requests.UpdateUserObject;
 import com.kard.api.resources.users.types.CreateUsersObject;
 import com.kard.api.resources.users.types.DeleteUserResponseObject;
-import com.kard.api.resources.users.types.UpdateUserObject;
 import com.kard.api.resources.users.types.UserResponseObject;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -102,14 +101,8 @@ public class AsyncRawUsersClient {
                     }
                     try {
                         switch (response.code()) {
-                            case 207:
-                                future.completeExceptionally(new MultiStatus(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, CreateUsersMultiStatusResponse.class),
-                                        response));
-                                return;
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -120,6 +113,103 @@ public class AsyncRawUsersClient {
                                 return;
                             case 409:
                                 future.completeExceptionally(new ConflictError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new KardApiApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new KardApiException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new KardApiException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Call this endpoint to fetch the details on a specified user.<br/>
+     * <br/>
+     * <b>Required scopes:</b>  <code>user:read</code>
+     */
+    public CompletableFuture<KardApiHttpResponse<UserResponseObject>> get(String organizationId, String userId) {
+        return get(organizationId, userId, null);
+    }
+
+    /**
+     * Call this endpoint to fetch the details on a specified user.<br/>
+     * <br/>
+     * <b>Required scopes:</b>  <code>user:read</code>
+     */
+    public CompletableFuture<KardApiHttpResponse<UserResponseObject>> get(
+            String organizationId, String userId, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v2/issuers")
+                .addPathSegment(organizationId)
+                .addPathSegments("users")
+                .addPathSegment(userId);
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<KardApiHttpResponse<UserResponseObject>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new KardApiHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UserResponseObject.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -208,7 +298,7 @@ public class AsyncRawUsersClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -218,7 +308,12 @@ public class AsyncRawUsersClient {
                                         response));
                                 return;
                             case 404:
-                                future.completeExceptionally(new DoesNotExistError(
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -299,7 +394,7 @@ public class AsyncRawUsersClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -309,94 +404,12 @@ public class AsyncRawUsersClient {
                                         response));
                                 return;
                             case 404:
-                                future.completeExceptionally(new DoesNotExistError(
+                                future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
-                            case 500:
-                                future.completeExceptionally(new InternalServerError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
-                                        response));
-                                return;
-                        }
-                    } catch (JsonProcessingException ignored) {
-                        // unable to map error response, throwing generic error
-                    }
-                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                    future.completeExceptionally(new KardApiApiException(
-                            "Error with status code " + response.code(), response.code(), errorBody, response));
-                    return;
-                } catch (IOException e) {
-                    future.completeExceptionally(new KardApiException("Network error executing HTTP request", e));
-                }
-            }
-
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                future.completeExceptionally(new KardApiException("Network error executing HTTP request", e));
-            }
-        });
-        return future;
-    }
-
-    /**
-     * Call this endpoint to fetch the details on a specified user.<br/>
-     * <br/>
-     * <b>Required scopes:</b>  <code>user:read</code>
-     */
-    public CompletableFuture<KardApiHttpResponse<UserResponseObject>> get(String organizationId, String userId) {
-        return get(organizationId, userId, null);
-    }
-
-    /**
-     * Call this endpoint to fetch the details on a specified user.<br/>
-     * <br/>
-     * <b>Required scopes:</b>  <code>user:read</code>
-     */
-    public CompletableFuture<KardApiHttpResponse<UserResponseObject>> get(
-            String organizationId, String userId, RequestOptions requestOptions) {
-        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
-                .newBuilder()
-                .addPathSegments("v2/issuers")
-                .addPathSegment(organizationId)
-                .addPathSegments("users")
-                .addPathSegment(userId);
-        if (requestOptions != null) {
-            requestOptions.getQueryParameters().forEach((_key, _value) -> {
-                httpUrl.addQueryParameter(_key, _value);
-            });
-        }
-        Request okhttpRequest = new Request.Builder()
-                .url(httpUrl.build())
-                .method("GET", null)
-                .headers(Headers.of(clientOptions.headers(requestOptions)))
-                .addHeader("Accept", "application/json")
-                .build();
-        OkHttpClient client = clientOptions.httpClient();
-        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
-            client = clientOptions.httpClientWithTimeout(requestOptions);
-        }
-        CompletableFuture<KardApiHttpResponse<UserResponseObject>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
-                    if (response.isSuccessful()) {
-                        future.complete(new KardApiHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UserResponseObject.class),
-                                response));
-                        return;
-                    }
-                    try {
-                        switch (response.code()) {
-                            case 401:
-                                future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
-                                        response));
-                                return;
-                            case 404:
-                                future.completeExceptionally(new DoesNotExistError(
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;

@@ -7,6 +7,7 @@ import com.kard.api.core.ClientOptions;
 import com.kard.api.core.Suppliers;
 import com.kard.api.resources.auth.AsyncAuthClient;
 import com.kard.api.resources.files.AsyncFilesClient;
+import com.kard.api.resources.issuers.AsyncIssuersClient;
 import com.kard.api.resources.notifications.AsyncNotificationsClient;
 import com.kard.api.resources.organizations.AsyncOrganizationsClient;
 import com.kard.api.resources.ping.AsyncPingClient;
@@ -21,8 +22,6 @@ public class AsyncKardApiClient {
 
     protected final Supplier<AsyncFilesClient> filesClient;
 
-    protected final Supplier<AsyncNotificationsClient> notificationsClient;
-
     protected final Supplier<AsyncOrganizationsClient> organizationsClient;
 
     protected final Supplier<AsyncPingClient> pingClient;
@@ -31,15 +30,20 @@ public class AsyncKardApiClient {
 
     protected final Supplier<AsyncUsersClient> usersClient;
 
+    protected final Supplier<AsyncNotificationsClient> notificationsClient;
+
+    protected final Supplier<AsyncIssuersClient> issuersClient;
+
     public AsyncKardApiClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.authClient = Suppliers.memoize(() -> new AsyncAuthClient(clientOptions));
         this.filesClient = Suppliers.memoize(() -> new AsyncFilesClient(clientOptions));
-        this.notificationsClient = Suppliers.memoize(() -> new AsyncNotificationsClient(clientOptions));
         this.organizationsClient = Suppliers.memoize(() -> new AsyncOrganizationsClient(clientOptions));
         this.pingClient = Suppliers.memoize(() -> new AsyncPingClient(clientOptions));
         this.transactionsClient = Suppliers.memoize(() -> new AsyncTransactionsClient(clientOptions));
         this.usersClient = Suppliers.memoize(() -> new AsyncUsersClient(clientOptions));
+        this.notificationsClient = Suppliers.memoize(() -> new AsyncNotificationsClient(clientOptions));
+        this.issuersClient = Suppliers.memoize(() -> new AsyncIssuersClient(clientOptions));
     }
 
     public AsyncAuthClient auth() {
@@ -48,10 +52,6 @@ public class AsyncKardApiClient {
 
     public AsyncFilesClient files() {
         return this.filesClient.get();
-    }
-
-    public AsyncNotificationsClient notifications() {
-        return this.notificationsClient.get();
     }
 
     public AsyncOrganizationsClient organizations() {
@@ -68,6 +68,14 @@ public class AsyncKardApiClient {
 
     public AsyncUsersClient users() {
         return this.usersClient.get();
+    }
+
+    public AsyncNotificationsClient notifications() {
+        return this.notificationsClient.get();
+    }
+
+    public AsyncIssuersClient issuers() {
+        return this.issuersClient.get();
     }
 
     /**

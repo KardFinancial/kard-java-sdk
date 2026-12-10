@@ -10,8 +10,9 @@ import com.kard.api.core.KardApiException;
 import com.kard.api.core.KardApiHttpResponse;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
 import com.kard.api.resources.users.auth.types.WebViewTokenResponse;
 import java.io.IOException;
@@ -85,6 +86,11 @@ public class AsyncRawAuthClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;

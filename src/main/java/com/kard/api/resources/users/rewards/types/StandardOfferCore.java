@@ -21,11 +21,11 @@ import org.jetbrains.annotations.NotNull;
 public final class StandardOfferCore implements IStandardOfferCore {
     private final String id;
 
-    private final StandardOfferFields attributes;
+    private final OfferCommonFields attributes;
 
     private final Map<String, Object> additionalProperties;
 
-    private StandardOfferCore(String id, StandardOfferFields attributes, Map<String, Object> additionalProperties) {
+    private StandardOfferCore(String id, OfferCommonFields attributes, Map<String, Object> additionalProperties) {
         this.id = id;
         this.attributes = attributes;
         this.additionalProperties = additionalProperties;
@@ -42,7 +42,7 @@ public final class StandardOfferCore implements IStandardOfferCore {
 
     @JsonProperty("attributes")
     @java.lang.Override
-    public StandardOfferFields getAttributes() {
+    public OfferCommonFields getAttributes() {
         return attributes;
     }
 
@@ -85,7 +85,7 @@ public final class StandardOfferCore implements IStandardOfferCore {
     }
 
     public interface AttributesStage {
-        _FinalStage attributes(@NotNull StandardOfferFields attributes);
+        _FinalStage attributes(@NotNull OfferCommonFields attributes);
     }
 
     public interface _FinalStage {
@@ -100,7 +100,7 @@ public final class StandardOfferCore implements IStandardOfferCore {
     public static final class Builder implements IdStage, AttributesStage, _FinalStage {
         private String id;
 
-        private StandardOfferFields attributes;
+        private OfferCommonFields attributes;
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -128,7 +128,7 @@ public final class StandardOfferCore implements IStandardOfferCore {
 
         @java.lang.Override
         @JsonSetter("attributes")
-        public _FinalStage attributes(@NotNull StandardOfferFields attributes) {
+        public _FinalStage attributes(@NotNull OfferCommonFields attributes) {
             this.attributes = Objects.requireNonNull(attributes, "attributes must not be null");
             return this;
         }

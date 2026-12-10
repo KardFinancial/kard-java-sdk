@@ -11,10 +11,11 @@ import com.kard.api.core.KardApiHttpResponse;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.QueryStringMapper;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.DoesNotExistError;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.NotFoundError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
 import com.kard.api.resources.users.rewards.requests.GetLocationsByUserRequest;
 import com.kard.api.resources.users.rewards.requests.GetOffersByUserRequest;
@@ -100,13 +101,6 @@ public class RawRewardsClient {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "filter[search]", request.getFilterSearch().get(), false);
         }
-        if (request.getFilterPurchaseChannel().isPresent()) {
-            QueryStringMapper.addQueryParameter(
-                    httpUrl,
-                    "filter[purchaseChannel]",
-                    request.getFilterPurchaseChannel().get(),
-                    false);
-        }
         if (request.getFilterCategory().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "filter[category]", request.getFilterCategory().get(), false);
@@ -114,6 +108,27 @@ public class RawRewardsClient {
         if (request.getFilterIsTargeted().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "filter[isTargeted]", request.getFilterIsTargeted().get(), false);
+        }
+        if (request.getFilterHasInteracted().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl,
+                    "filter[hasInteracted]",
+                    request.getFilterHasInteracted().get(),
+                    false);
+        }
+        if (request.getIncludeWebViewLinks().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl,
+                    "includeWebViewLinks",
+                    request.getIncludeWebViewLinks().get(),
+                    false);
+        }
+        if (request.getFilterPurchaseChannel().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl,
+                    "filter[purchaseChannel]",
+                    request.getFilterPurchaseChannel().get(),
+                    true);
         }
         if (request.getSort().isPresent()) {
             QueryStringMapper.addQueryParameter(
@@ -155,13 +170,16 @@ public class RawRewardsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -265,6 +283,13 @@ public class RawRewardsClient {
                 .addPathSegments("placements")
                 .addPathSegment(placementId)
                 .addPathSegments("content");
+        if (request.getIncludeWebViewLinks().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl,
+                    "includeWebViewLinks",
+                    request.getIncludeWebViewLinks().get(),
+                    false);
+        }
         if (request.getInclude().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "include", request.getInclude().get(), true);
@@ -302,13 +327,16 @@ public class RawRewardsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(
@@ -418,6 +446,13 @@ public class RawRewardsClient {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "filter[radius]", request.getFilterRadius().get(), false);
         }
+        if (request.getIncludeWebViewLinks().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl,
+                    "includeWebViewLinks",
+                    request.getIncludeWebViewLinks().get(),
+                    false);
+        }
         if (request.getSort().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "sort", request.getSort().get(), true);
@@ -459,13 +494,16 @@ public class RawRewardsClient {
             try {
                 switch (response.code()) {
                     case 400:
-                        throw new InvalidRequest(
+                        throw new BadRequestError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 401:
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 404:
-                        throw new DoesNotExistError(
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response);
                     case 500:
                         throw new InternalServerError(

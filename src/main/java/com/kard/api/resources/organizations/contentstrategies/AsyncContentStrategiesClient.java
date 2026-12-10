@@ -6,11 +6,11 @@ package com.kard.api.resources.organizations.contentstrategies;
 import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
 import com.kard.api.resources.internalorganizations.types.DeleteResourceResponse;
+import com.kard.api.resources.organizations.contentstrategies.requests.CreateContentStrategyRequestBody;
 import com.kard.api.resources.organizations.contentstrategies.requests.ListContentStrategiesRequest;
+import com.kard.api.resources.organizations.contentstrategies.requests.UpdateContentStrategyRequestBody;
 import com.kard.api.resources.organizations.contentstrategies.types.ContentStrategyListResponse;
 import com.kard.api.resources.organizations.contentstrategies.types.ContentStrategyResponse;
-import com.kard.api.resources.organizations.contentstrategies.types.CreateContentStrategyRequestBody;
-import com.kard.api.resources.organizations.contentstrategies.types.UpdateContentStrategyRequestBody;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncContentStrategiesClient {
@@ -28,22 +28,6 @@ public class AsyncContentStrategiesClient {
      */
     public AsyncRawContentStrategiesClient withRawResponse() {
         return this.rawClient;
-    }
-
-    /**
-     * Create a content strategy for the organization. The strategy name must be unique within the organization.
-     */
-    public CompletableFuture<ContentStrategyResponse> create(
-            String organizationId, CreateContentStrategyRequestBody request) {
-        return this.rawClient.create(organizationId, request).thenApply(response -> response.body());
-    }
-
-    /**
-     * Create a content strategy for the organization. The strategy name must be unique within the organization.
-     */
-    public CompletableFuture<ContentStrategyResponse> create(
-            String organizationId, CreateContentStrategyRequestBody request, RequestOptions requestOptions) {
-        return this.rawClient.create(organizationId, request, requestOptions).thenApply(response -> response.body());
     }
 
     /**
@@ -74,6 +58,22 @@ public class AsyncContentStrategiesClient {
     public CompletableFuture<ContentStrategyListResponse> list(
             String organizationId, ListContentStrategiesRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(organizationId, request, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Create a content strategy for the organization. The strategy name must be unique within the organization.
+     */
+    public CompletableFuture<ContentStrategyResponse> create(
+            String organizationId, CreateContentStrategyRequestBody request) {
+        return this.rawClient.create(organizationId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Create a content strategy for the organization. The strategy name must be unique within the organization.
+     */
+    public CompletableFuture<ContentStrategyResponse> create(
+            String organizationId, CreateContentStrategyRequestBody request, RequestOptions requestOptions) {
+        return this.rawClient.create(organizationId, request, requestOptions).thenApply(response -> response.body());
     }
 
     /**

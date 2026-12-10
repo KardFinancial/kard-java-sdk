@@ -41,6 +41,8 @@ public final class UserRequestAttributes {
 
     private final Optional<List<PostalCode>> postalCodes;
 
+    private final Optional<String> federatedUserId;
+
     private final Map<String, Object> additionalProperties;
 
     private UserRequestAttributes(
@@ -53,6 +55,7 @@ public final class UserRequestAttributes {
             Optional<Boolean> historicalTransactionsSent,
             Optional<List<PhoneNumber>> phoneNumbers,
             Optional<List<PostalCode>> postalCodes,
+            Optional<String> federatedUserId,
             Map<String, Object> additionalProperties) {
         this.enrolledRewards = enrolledRewards;
         this.zipCode = zipCode;
@@ -63,6 +66,7 @@ public final class UserRequestAttributes {
         this.historicalTransactionsSent = historicalTransactionsSent;
         this.phoneNumbers = phoneNumbers;
         this.postalCodes = postalCodes;
+        this.federatedUserId = federatedUserId;
         this.additionalProperties = additionalProperties;
     }
 
@@ -75,7 +79,7 @@ public final class UserRequestAttributes {
     }
 
     /**
-     * @return Zipcode of user
+     * @return Deprecated. Use <code>postalCodes</code> instead. Zipcode of user. Cannot be sent in the same request as <code>postalCodes</code>.
      */
     @JsonProperty("zipCode")
     public Optional<String> getZipCode() {
@@ -99,7 +103,7 @@ public final class UserRequestAttributes {
     }
 
     /**
-     * @return Phone number of user in E.164 format
+     * @return Deprecated. Use <code>phoneNumbers</code> instead. Phone number of user in E.164 format. Cannot be sent in the same request as <code>phoneNumbers</code>.
      */
     @JsonProperty("phoneNumber")
     public Optional<String> getPhoneNumber() {
@@ -123,7 +127,8 @@ public final class UserRequestAttributes {
     }
 
     /**
-     * @return Phone numbers of user, up to 10. Sending the list replaces every number on file.
+     * @return Phone numbers of the user, up to 10, each in E.164 format. Replaces the deprecated <code>phoneNumber</code>, which cannot be sent in the same request.
+     * <p><code>type</code> is optional. When it is omitted, the first untyped number becomes <code>MOBILE</code> if the list has no <code>MOBILE</code> number, and every other untyped number becomes <code>OTHER</code>. The same number may appear under different types, but not twice under the same type.</p>
      */
     @JsonProperty("phoneNumbers")
     public Optional<List<PhoneNumber>> getPhoneNumbers() {
@@ -131,11 +136,20 @@ public final class UserRequestAttributes {
     }
 
     /**
-     * @return Postal codes of user, up to 10. Sending the list replaces every postal code on file.
+     * @return Postal codes of the user, up to 10, each 5 digits. Replaces the deprecated <code>zipCode</code>, which cannot be sent in the same request. When a user has both, <code>postalCodes</code> takes precedence.
+     * <p><code>type</code> is optional. When it is omitted, the first untyped code becomes <code>PHYSICAL</code> if the list has no <code>PHYSICAL</code> code, and every other untyped code becomes <code>OTHER</code>. The same code may appear under different types, but not twice under the same type.</p>
      */
     @JsonProperty("postalCodes")
     public Optional<List<PostalCode>> getPostalCodes() {
         return postalCodes;
+    }
+
+    /**
+     * @return The id the parent organization uses for this user, when it differs from <code>id</code> (for example, a federated parent's customer ID on a child program's user). Not unique: several users can share one value. Omit on update to leave it unchanged.
+     */
+    @JsonProperty("federatedUserId")
+    public Optional<String> getFederatedUserId() {
+        return federatedUserId;
     }
 
     @java.lang.Override
@@ -158,7 +172,8 @@ public final class UserRequestAttributes {
                 && birthYear.equals(other.birthYear)
                 && historicalTransactionsSent.equals(other.historicalTransactionsSent)
                 && phoneNumbers.equals(other.phoneNumbers)
-                && postalCodes.equals(other.postalCodes);
+                && postalCodes.equals(other.postalCodes)
+                && federatedUserId.equals(other.federatedUserId);
     }
 
     @java.lang.Override
@@ -172,7 +187,8 @@ public final class UserRequestAttributes {
                 this.birthYear,
                 this.historicalTransactionsSent,
                 this.phoneNumbers,
-                this.postalCodes);
+                this.postalCodes,
+                this.federatedUserId);
     }
 
     @java.lang.Override
@@ -204,6 +220,8 @@ public final class UserRequestAttributes {
 
         private Optional<List<PostalCode>> postalCodes = Optional.empty();
 
+        private Optional<String> federatedUserId = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -219,6 +237,7 @@ public final class UserRequestAttributes {
             historicalTransactionsSent(other.getHistoricalTransactionsSent());
             phoneNumbers(other.getPhoneNumbers());
             postalCodes(other.getPostalCodes());
+            federatedUserId(other.getFederatedUserId());
             return this;
         }
 
@@ -247,7 +266,7 @@ public final class UserRequestAttributes {
         }
 
         /**
-         * <p>Zipcode of user</p>
+         * <p>Deprecated. Use <code>postalCodes</code> instead. Zipcode of user. Cannot be sent in the same request as <code>postalCodes</code>.</p>
          */
         @JsonSetter(value = "zipCode", nulls = Nulls.SKIP)
         public Builder zipCode(Optional<String> zipCode) {
@@ -289,7 +308,7 @@ public final class UserRequestAttributes {
         }
 
         /**
-         * <p>Phone number of user in E.164 format</p>
+         * <p>Deprecated. Use <code>phoneNumbers</code> instead. Phone number of user in E.164 format. Cannot be sent in the same request as <code>phoneNumbers</code>.</p>
          */
         @JsonSetter(value = "phoneNumber", nulls = Nulls.SKIP)
         public Builder phoneNumber(Optional<String> phoneNumber) {
@@ -331,7 +350,8 @@ public final class UserRequestAttributes {
         }
 
         /**
-         * <p>Phone numbers of user, up to 10. Sending the list replaces every number on file.</p>
+         * <p>Phone numbers of the user, up to 10, each in E.164 format. Replaces the deprecated <code>phoneNumber</code>, which cannot be sent in the same request.</p>
+         * <p><code>type</code> is optional. When it is omitted, the first untyped number becomes <code>MOBILE</code> if the list has no <code>MOBILE</code> number, and every other untyped number becomes <code>OTHER</code>. The same number may appear under different types, but not twice under the same type.</p>
          */
         @JsonSetter(value = "phoneNumbers", nulls = Nulls.SKIP)
         public Builder phoneNumbers(Optional<List<PhoneNumber>> phoneNumbers) {
@@ -345,7 +365,8 @@ public final class UserRequestAttributes {
         }
 
         /**
-         * <p>Postal codes of user, up to 10. Sending the list replaces every postal code on file.</p>
+         * <p>Postal codes of the user, up to 10, each 5 digits. Replaces the deprecated <code>zipCode</code>, which cannot be sent in the same request. When a user has both, <code>postalCodes</code> takes precedence.</p>
+         * <p><code>type</code> is optional. When it is omitted, the first untyped code becomes <code>PHYSICAL</code> if the list has no <code>PHYSICAL</code> code, and every other untyped code becomes <code>OTHER</code>. The same code may appear under different types, but not twice under the same type.</p>
          */
         @JsonSetter(value = "postalCodes", nulls = Nulls.SKIP)
         public Builder postalCodes(Optional<List<PostalCode>> postalCodes) {
@@ -355,6 +376,20 @@ public final class UserRequestAttributes {
 
         public Builder postalCodes(List<PostalCode> postalCodes) {
             this.postalCodes = Optional.ofNullable(postalCodes);
+            return this;
+        }
+
+        /**
+         * <p>The id the parent organization uses for this user, when it differs from <code>id</code> (for example, a federated parent's customer ID on a child program's user). Not unique: several users can share one value. Omit on update to leave it unchanged.</p>
+         */
+        @JsonSetter(value = "federatedUserId", nulls = Nulls.SKIP)
+        public Builder federatedUserId(Optional<String> federatedUserId) {
+            this.federatedUserId = federatedUserId;
+            return this;
+        }
+
+        public Builder federatedUserId(String federatedUserId) {
+            this.federatedUserId = Optional.ofNullable(federatedUserId);
             return this;
         }
 
@@ -369,6 +404,7 @@ public final class UserRequestAttributes {
                     historicalTransactionsSent,
                     phoneNumbers,
                     postalCodes,
+                    federatedUserId,
                     additionalProperties);
         }
 

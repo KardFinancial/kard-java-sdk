@@ -30,8 +30,16 @@ public final class ProcessorMid {
         return new ProcessorMid(new VisaValue(value));
     }
 
+    public static ProcessorMid mastercard(MastercardMid value) {
+        return new ProcessorMid(new MastercardValue(value));
+    }
+
     public boolean isVisa() {
         return value instanceof VisaValue;
+    }
+
+    public boolean isMastercard() {
+        return value instanceof MastercardValue;
     }
 
     public boolean _isUnknown() {
@@ -41,6 +49,13 @@ public final class ProcessorMid {
     public Optional<VisaMid> getVisa() {
         if (isVisa()) {
             return Optional.of(((VisaValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<MastercardMid> getMastercard() {
+        if (isMastercard()) {
+            return Optional.of(((MastercardValue) value).value);
         }
         return Optional.empty();
     }
@@ -76,11 +91,13 @@ public final class ProcessorMid {
     public interface Visitor<T> {
         T visitVisa(VisaMid visa);
 
+        T visitMastercard(MastercardMid mastercard);
+
         T _visitUnknown(Object unknownType);
     }
 
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "processor", visible = true, defaultImpl = _UnknownValue.class)
-    @JsonSubTypes(@JsonSubTypes.Type(VisaValue.class))
+    @JsonSubTypes({@JsonSubTypes.Type(VisaValue.class), @JsonSubTypes.Type(MastercardValue.class)})
     @JsonIgnoreProperties(ignoreUnknown = true)
     private interface Value {
         <T> T visit(Visitor<T> visitor);
@@ -112,6 +129,46 @@ public final class ProcessorMid {
         }
 
         private boolean equalTo(VisaValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "ProcessorMid{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("MASTERCARD")
+    @JsonIgnoreProperties("processor")
+    private static final class MastercardValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "processor", allowSetters = true)
+        private MastercardMid value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private MastercardValue() {}
+
+        private MastercardValue(MastercardMid value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitMastercard(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof MastercardValue && equalTo((MastercardValue) other);
+        }
+
+        private boolean equalTo(MastercardValue other) {
             return value.equals(other.value);
         }
 

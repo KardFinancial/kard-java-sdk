@@ -17,7 +17,7 @@ public final class OAuthTokenSupplier implements Supplier<String> {
 
     private final String clientSecret;
 
-    private final String xKardTargetIssuer;
+    private final String kardTargetIssuer;
 
     private final AuthClient authClient;
 
@@ -25,10 +25,10 @@ public final class OAuthTokenSupplier implements Supplier<String> {
 
     private Instant expiresAt;
 
-    public OAuthTokenSupplier(String clientId, String clientSecret, String xKardTargetIssuer, AuthClient authClient) {
+    public OAuthTokenSupplier(String clientId, String clientSecret, String kardTargetIssuer, AuthClient authClient) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
-        this.xKardTargetIssuer = xKardTargetIssuer;
+        this.kardTargetIssuer = kardTargetIssuer;
         this.authClient = authClient;
         this.expiresAt = Instant.now();
     }
@@ -37,7 +37,7 @@ public final class OAuthTokenSupplier implements Supplier<String> {
         GetTokenRequest getTokenRequest = GetTokenRequest.builder()
                 .clientId(clientId)
                 .clientSecret(clientSecret)
-                .xKardTargetIssuer(xKardTargetIssuer)
+                .kardTargetIssuer(kardTargetIssuer)
                 .build();
         return authClient.getToken(getTokenRequest);
     }

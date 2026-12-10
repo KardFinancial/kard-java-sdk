@@ -109,8 +109,8 @@ public final class AuditUpdateAttributes {
 
     /**
      * @return Resolution Code - Enum. field is available when audit is status CLOSED.
-     * <p><ul>
-     *   <li>`5001` : Transaction will be deleted</li>
+     * <p><ul></p>
+     * <p>  <li>`5001` : Transaction will be deleted</li>
      *   <li>`5002` : Settlement amount will be adjusted</li>
      *   <li>`5003` : Return amount will be adjusted</li>
      *   <li>`5004` : Reward dispute resolved</li>
@@ -242,8 +242,8 @@ public final class AuditUpdateAttributes {
 
         /**
          * <p>Resolution Code - Enum. field is available when audit is status CLOSED.</p>
-         * <p><ul>
-         *   <li>`5001` : Transaction will be deleted</li>
+         * <p><ul></p>
+         * <p>  <li>`5001` : Transaction will be deleted</li>
          *   <li>`5002` : Settlement amount will be adjusted</li>
          *   <li>`5003` : Return amount will be adjusted</li>
          *   <li>`5004` : Reward dispute resolved</li>
@@ -432,8 +432,8 @@ public final class AuditUpdateAttributes {
 
         /**
          * <p>Resolution Code - Enum. field is available when audit is status CLOSED.</p>
-         * <p><ul>
-         *   <li>`5001` : Transaction will be deleted</li>
+         * <p><ul></p>
+         * <p>  <li>`5001` : Transaction will be deleted</li>
          *   <li>`5002` : Settlement amount will be adjusted</li>
          *   <li>`5003` : Return amount will be adjusted</li>
          *   <li>`5004` : Reward dispute resolved</li>
@@ -458,8 +458,8 @@ public final class AuditUpdateAttributes {
 
         /**
          * <p>Resolution Code - Enum. field is available when audit is status CLOSED.</p>
-         * <p><ul>
-         *   <li>`5001` : Transaction will be deleted</li>
+         * <p><ul></p>
+         * <p>  <li>`5001` : Transaction will be deleted</li>
          *   <li>`5002` : Settlement amount will be adjusted</li>
          *   <li>`5003` : Return amount will be adjusted</li>
          *   <li>`5004` : Reward dispute resolved</li>

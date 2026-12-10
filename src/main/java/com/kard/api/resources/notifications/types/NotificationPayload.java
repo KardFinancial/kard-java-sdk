@@ -25,19 +25,13 @@ import org.jetbrains.annotations.NotNull;
 public final class NotificationPayload {
     private final NotificationDataUnion data;
 
-    private final Optional<NotificationMetadata> meta;
-
     private final Optional<List<ErrorObject>> errors;
 
     private final Map<String, Object> additionalProperties;
 
     private NotificationPayload(
-            NotificationDataUnion data,
-            Optional<NotificationMetadata> meta,
-            Optional<List<ErrorObject>> errors,
-            Map<String, Object> additionalProperties) {
+            NotificationDataUnion data, Optional<List<ErrorObject>> errors, Map<String, Object> additionalProperties) {
         this.data = data;
-        this.meta = meta;
         this.errors = errors;
         this.additionalProperties = additionalProperties;
     }
@@ -45,11 +39,6 @@ public final class NotificationPayload {
     @JsonProperty("data")
     public NotificationDataUnion getData() {
         return data;
-    }
-
-    @JsonProperty("meta")
-    public Optional<NotificationMetadata> getMeta() {
-        return meta;
     }
 
     @JsonProperty("errors")
@@ -69,12 +58,12 @@ public final class NotificationPayload {
     }
 
     private boolean equalTo(NotificationPayload other) {
-        return data.equals(other.data) && meta.equals(other.meta) && errors.equals(other.errors);
+        return data.equals(other.data) && errors.equals(other.errors);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.data, this.meta, this.errors);
+        return Objects.hash(this.data, this.errors);
     }
 
     @java.lang.Override
@@ -99,10 +88,6 @@ public final class NotificationPayload {
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
-        _FinalStage meta(Optional<NotificationMetadata> meta);
-
-        _FinalStage meta(NotificationMetadata meta);
-
         _FinalStage errors(Optional<List<ErrorObject>> errors);
 
         _FinalStage errors(List<ErrorObject> errors);
@@ -114,8 +99,6 @@ public final class NotificationPayload {
 
         private Optional<List<ErrorObject>> errors = Optional.empty();
 
-        private Optional<NotificationMetadata> meta = Optional.empty();
-
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -124,7 +107,6 @@ public final class NotificationPayload {
         @java.lang.Override
         public Builder from(NotificationPayload other) {
             data(other.getData());
-            meta(other.getMeta());
             errors(other.getErrors());
             return this;
         }
@@ -150,21 +132,8 @@ public final class NotificationPayload {
         }
 
         @java.lang.Override
-        public _FinalStage meta(NotificationMetadata meta) {
-            this.meta = Optional.ofNullable(meta);
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter(value = "meta", nulls = Nulls.SKIP)
-        public _FinalStage meta(Optional<NotificationMetadata> meta) {
-            this.meta = meta;
-            return this;
-        }
-
-        @java.lang.Override
         public NotificationPayload build() {
-            return new NotificationPayload(data, meta, errors, additionalProperties);
+            return new NotificationPayload(data, errors, additionalProperties);
         }
 
         @java.lang.Override

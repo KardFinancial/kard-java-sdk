@@ -6,5 +6,5 @@ package com.kard.api.resources.users.rewards.types;
 public interface IStandardOfferCore {
     String getId();
 
-    StandardOfferFields getAttributes();
+    OfferCommonFields getAttributes();
 }

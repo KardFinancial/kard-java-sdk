@@ -10,11 +10,20 @@ public final class FileType {
     public static final FileType MONTHLY_RECONCILIATION_FILE =
             new FileType(Value.MONTHLY_RECONCILIATION_FILE, "monthlyReconciliationFile");
 
+    public static final FileType CARDLINKED_RECONCILIATION_FILE =
+            new FileType(Value.CARDLINKED_RECONCILIATION_FILE, "cardlinkedReconciliationFile");
+
     public static final FileType EARNED_REWARD_SETTLED_DAILY_RECONCILIATION_FILE = new FileType(
             Value.EARNED_REWARD_SETTLED_DAILY_RECONCILIATION_FILE, "earnedRewardSettledDailyReconciliationFile");
 
+    public static final FileType ATTRIBUTION_EVENTS_FILE =
+            new FileType(Value.ATTRIBUTION_EVENTS_FILE, "attributionEventsFile");
+
     public static final FileType EARNED_REWARD_APPROVED_DAILY_RECONCILIATION_FILE = new FileType(
             Value.EARNED_REWARD_APPROVED_DAILY_RECONCILIATION_FILE, "earnedRewardApprovedDailyReconciliationFile");
+
+    public static final FileType PAYOUT_RECONCILIATION_FILE =
+            new FileType(Value.PAYOUT_RECONCILIATION_FILE, "payoutReconciliationFile");
 
     private final Value value;
 
@@ -49,10 +58,16 @@ public final class FileType {
         switch (value) {
             case MONTHLY_RECONCILIATION_FILE:
                 return visitor.visitMonthlyReconciliationFile();
+            case CARDLINKED_RECONCILIATION_FILE:
+                return visitor.visitCardlinkedReconciliationFile();
             case EARNED_REWARD_SETTLED_DAILY_RECONCILIATION_FILE:
                 return visitor.visitEarnedRewardSettledDailyReconciliationFile();
+            case ATTRIBUTION_EVENTS_FILE:
+                return visitor.visitAttributionEventsFile();
             case EARNED_REWARD_APPROVED_DAILY_RECONCILIATION_FILE:
                 return visitor.visitEarnedRewardApprovedDailyReconciliationFile();
+            case PAYOUT_RECONCILIATION_FILE:
+                return visitor.visitPayoutReconciliationFile();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -64,10 +79,16 @@ public final class FileType {
         switch (value) {
             case "monthlyReconciliationFile":
                 return MONTHLY_RECONCILIATION_FILE;
+            case "cardlinkedReconciliationFile":
+                return CARDLINKED_RECONCILIATION_FILE;
             case "earnedRewardSettledDailyReconciliationFile":
                 return EARNED_REWARD_SETTLED_DAILY_RECONCILIATION_FILE;
+            case "attributionEventsFile":
+                return ATTRIBUTION_EVENTS_FILE;
             case "earnedRewardApprovedDailyReconciliationFile":
                 return EARNED_REWARD_APPROVED_DAILY_RECONCILIATION_FILE;
+            case "payoutReconciliationFile":
+                return PAYOUT_RECONCILIATION_FILE;
             default:
                 return new FileType(Value.UNKNOWN, value);
         }
@@ -78,7 +99,13 @@ public final class FileType {
 
         EARNED_REWARD_SETTLED_DAILY_RECONCILIATION_FILE,
 
+        PAYOUT_RECONCILIATION_FILE,
+
         MONTHLY_RECONCILIATION_FILE,
+
+        CARDLINKED_RECONCILIATION_FILE,
+
+        ATTRIBUTION_EVENTS_FILE,
 
         UNKNOWN
     }
@@ -88,7 +115,13 @@ public final class FileType {
 
         T visitEarnedRewardSettledDailyReconciliationFile();
 
+        T visitPayoutReconciliationFile();
+
         T visitMonthlyReconciliationFile();
+
+        T visitCardlinkedReconciliationFile();
+
+        T visitAttributionEventsFile();
 
         T visitUnknown(String unknownType);
     }

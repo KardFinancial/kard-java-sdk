@@ -8,10 +8,10 @@ import com.kard.api.core.RequestOptions;
 import com.kard.api.core.Suppliers;
 import com.kard.api.resources.users.attributions.AsyncAttributionsClient;
 import com.kard.api.resources.users.auth.AsyncAuthClient;
+import com.kard.api.resources.users.requests.UpdateUserObject;
 import com.kard.api.resources.users.rewards.AsyncRewardsClient;
 import com.kard.api.resources.users.types.CreateUsersObject;
 import com.kard.api.resources.users.types.DeleteUserResponseObject;
-import com.kard.api.resources.users.types.UpdateUserObject;
 import com.kard.api.resources.users.types.UserResponseObject;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -62,6 +62,25 @@ public class AsyncUsersClient {
     }
 
     /**
+     * Call this endpoint to fetch the details on a specified user.<br/>
+     * <br/>
+     * <b>Required scopes:</b>  <code>user:read</code>
+     */
+    public CompletableFuture<UserResponseObject> get(String organizationId, String userId) {
+        return this.rawClient.get(organizationId, userId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Call this endpoint to fetch the details on a specified user.<br/>
+     * <br/>
+     * <b>Required scopes:</b>  <code>user:read</code>
+     */
+    public CompletableFuture<UserResponseObject> get(
+            String organizationId, String userId, RequestOptions requestOptions) {
+        return this.rawClient.get(organizationId, userId, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
      * Call this endpoint to update the details on a specified user.<br/>
      * <p><b>Required scopes:</b> <code>user:update</code></p>
      */
@@ -96,25 +115,6 @@ public class AsyncUsersClient {
     public CompletableFuture<DeleteUserResponseObject> delete(
             String organizationId, String userId, RequestOptions requestOptions) {
         return this.rawClient.delete(organizationId, userId, requestOptions).thenApply(response -> response.body());
-    }
-
-    /**
-     * Call this endpoint to fetch the details on a specified user.<br/>
-     * <br/>
-     * <b>Required scopes:</b>  <code>user:read</code>
-     */
-    public CompletableFuture<UserResponseObject> get(String organizationId, String userId) {
-        return this.rawClient.get(organizationId, userId).thenApply(response -> response.body());
-    }
-
-    /**
-     * Call this endpoint to fetch the details on a specified user.<br/>
-     * <br/>
-     * <b>Required scopes:</b>  <code>user:read</code>
-     */
-    public CompletableFuture<UserResponseObject> get(
-            String organizationId, String userId, RequestOptions requestOptions) {
-        return this.rawClient.get(organizationId, userId, requestOptions).thenApply(response -> response.body());
     }
 
     public AsyncAttributionsClient attributions() {

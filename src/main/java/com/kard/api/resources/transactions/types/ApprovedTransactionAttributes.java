@@ -9,12 +9,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.kard.api.core.ObjectMappers;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -26,16 +28,20 @@ public final class ApprovedTransactionAttributes {
 
     private final OffsetDateTime transactionTimestamp;
 
+    private final Optional<String> surveyUrl;
+
     private final Map<String, Object> additionalProperties;
 
     private ApprovedTransactionAttributes(
             String transactionId,
             int transactionAmountInCents,
             OffsetDateTime transactionTimestamp,
+            Optional<String> surveyUrl,
             Map<String, Object> additionalProperties) {
         this.transactionId = transactionId;
         this.transactionAmountInCents = transactionAmountInCents;
         this.transactionTimestamp = transactionTimestamp;
+        this.surveyUrl = surveyUrl;
         this.additionalProperties = additionalProperties;
     }
 
@@ -71,6 +77,14 @@ public final class ApprovedTransactionAttributes {
         return transactionTimestamp;
     }
 
+    /**
+     * @return Post experience survey URL, if available. This will be present for rewards associated with local offers.
+     */
+    @JsonProperty("surveyUrl")
+    public Optional<String> getSurveyUrl() {
+        return surveyUrl;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -85,12 +99,14 @@ public final class ApprovedTransactionAttributes {
     private boolean equalTo(ApprovedTransactionAttributes other) {
         return transactionId.equals(other.transactionId)
                 && transactionAmountInCents == other.transactionAmountInCents
-                && transactionTimestamp.equals(other.transactionTimestamp);
+                && transactionTimestamp.equals(other.transactionTimestamp)
+                && surveyUrl.equals(other.surveyUrl);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.transactionId, this.transactionAmountInCents, this.transactionTimestamp);
+        return Objects.hash(
+                this.transactionId, this.transactionAmountInCents, this.transactionTimestamp, this.surveyUrl);
     }
 
     @java.lang.Override
@@ -131,6 +147,13 @@ public final class ApprovedTransactionAttributes {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>Post experience survey URL, if available. This will be present for rewards associated with local offers.</p>
+         */
+        _FinalStage surveyUrl(Optional<String> surveyUrl);
+
+        _FinalStage surveyUrl(String surveyUrl);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -142,6 +165,8 @@ public final class ApprovedTransactionAttributes {
 
         private OffsetDateTime transactionTimestamp;
 
+        private Optional<String> surveyUrl = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -152,6 +177,7 @@ public final class ApprovedTransactionAttributes {
             transactionId(other.getTransactionId());
             transactionAmountInCents(other.getTransactionAmountInCents());
             transactionTimestamp(other.getTransactionTimestamp());
+            surveyUrl(other.getSurveyUrl());
             return this;
         }
 
@@ -192,10 +218,30 @@ public final class ApprovedTransactionAttributes {
             return this;
         }
 
+        /**
+         * <p>Post experience survey URL, if available. This will be present for rewards associated with local offers.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage surveyUrl(String surveyUrl) {
+            this.surveyUrl = Optional.ofNullable(surveyUrl);
+            return this;
+        }
+
+        /**
+         * <p>Post experience survey URL, if available. This will be present for rewards associated with local offers.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "surveyUrl", nulls = Nulls.SKIP)
+        public _FinalStage surveyUrl(Optional<String> surveyUrl) {
+            this.surveyUrl = surveyUrl;
+            return this;
+        }
+
         @java.lang.Override
         public ApprovedTransactionAttributes build() {
             return new ApprovedTransactionAttributes(
-                    transactionId, transactionAmountInCents, transactionTimestamp, additionalProperties);
+                    transactionId, transactionAmountInCents, transactionTimestamp, surveyUrl, additionalProperties);
         }
 
         @java.lang.Override

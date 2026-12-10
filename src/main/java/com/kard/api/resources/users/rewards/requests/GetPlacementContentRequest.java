@@ -27,14 +27,18 @@ public final class GetPlacementContentRequest {
 
     private final Optional<List<ComponentType>> supportedComponents;
 
+    private final Optional<Boolean> includeWebViewLinks;
+
     private final Map<String, Object> additionalProperties;
 
     private GetPlacementContentRequest(
             Optional<List<String>> include,
             Optional<List<ComponentType>> supportedComponents,
+            Optional<Boolean> includeWebViewLinks,
             Map<String, Object> additionalProperties) {
         this.include = include;
         this.supportedComponents = supportedComponents;
+        this.includeWebViewLinks = includeWebViewLinks;
         this.additionalProperties = additionalProperties;
     }
 
@@ -54,6 +58,14 @@ public final class GetPlacementContentRequest {
         return supportedComponents;
     }
 
+    /**
+     * @return When <code>true</code>, each <code>standardOffer</code> resource carries a <code>links.details</code> URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in <code>data</code> for standard, email, and push placements, and offers inside each <code>placementBatch</code> slot. Append <code>&amp;source=EMAIL</code> (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+     */
+    @JsonIgnore
+    public Optional<Boolean> getIncludeWebViewLinks() {
+        return includeWebViewLinks;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -66,12 +78,14 @@ public final class GetPlacementContentRequest {
     }
 
     private boolean equalTo(GetPlacementContentRequest other) {
-        return include.equals(other.include) && supportedComponents.equals(other.supportedComponents);
+        return include.equals(other.include)
+                && supportedComponents.equals(other.supportedComponents)
+                && includeWebViewLinks.equals(other.includeWebViewLinks);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.include, this.supportedComponents);
+        return Objects.hash(this.include, this.supportedComponents, this.includeWebViewLinks);
     }
 
     @java.lang.Override
@@ -89,6 +103,8 @@ public final class GetPlacementContentRequest {
 
         private Optional<List<ComponentType>> supportedComponents = Optional.empty();
 
+        private Optional<Boolean> includeWebViewLinks = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -97,6 +113,7 @@ public final class GetPlacementContentRequest {
         public Builder from(GetPlacementContentRequest other) {
             include(other.getInclude());
             supportedComponents(other.getSupportedComponents());
+            includeWebViewLinks(other.getIncludeWebViewLinks());
             return this;
         }
 
@@ -138,8 +155,23 @@ public final class GetPlacementContentRequest {
             return this;
         }
 
+        /**
+         * <p>When <code>true</code>, each <code>standardOffer</code> resource carries a <code>links.details</code> URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in <code>data</code> for standard, email, and push placements, and offers inside each <code>placementBatch</code> slot. Append <code>&amp;source=EMAIL</code> (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.</p>
+         */
+        @JsonSetter(value = "includeWebViewLinks", nulls = Nulls.SKIP)
+        public Builder includeWebViewLinks(Optional<Boolean> includeWebViewLinks) {
+            this.includeWebViewLinks = includeWebViewLinks;
+            return this;
+        }
+
+        public Builder includeWebViewLinks(Boolean includeWebViewLinks) {
+            this.includeWebViewLinks = Optional.ofNullable(includeWebViewLinks);
+            return this;
+        }
+
         public GetPlacementContentRequest build() {
-            return new GetPlacementContentRequest(include, supportedComponents, additionalProperties);
+            return new GetPlacementContentRequest(
+                    include, supportedComponents, includeWebViewLinks, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

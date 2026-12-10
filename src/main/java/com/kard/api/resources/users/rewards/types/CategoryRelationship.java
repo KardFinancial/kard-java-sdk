@@ -21,17 +21,17 @@ import java.util.Objects;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = CategoryRelationship.Builder.class)
 public final class CategoryRelationship {
-    private final List<CategoryData> data;
+    private final List<CategoryIdentifier> data;
 
     private final Map<String, Object> additionalProperties;
 
-    private CategoryRelationship(List<CategoryData> data, Map<String, Object> additionalProperties) {
+    private CategoryRelationship(List<CategoryIdentifier> data, Map<String, Object> additionalProperties) {
         this.data = data;
         this.additionalProperties = additionalProperties;
     }
 
     @JsonProperty("data")
-    public List<CategoryData> getData() {
+    public List<CategoryIdentifier> getData() {
         return data;
     }
 
@@ -66,7 +66,7 @@ public final class CategoryRelationship {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private List<CategoryData> data = new ArrayList<>();
+        private List<CategoryIdentifier> data = new ArrayList<>();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -79,7 +79,7 @@ public final class CategoryRelationship {
         }
 
         @JsonSetter(value = "data", nulls = Nulls.SKIP)
-        public Builder data(List<CategoryData> data) {
+        public Builder data(List<CategoryIdentifier> data) {
             this.data.clear();
             if (data != null) {
                 this.data.addAll(data);
@@ -87,12 +87,12 @@ public final class CategoryRelationship {
             return this;
         }
 
-        public Builder addData(CategoryData data) {
+        public Builder addData(CategoryIdentifier data) {
             this.data.add(data);
             return this;
         }
 
-        public Builder addAllData(List<CategoryData> data) {
+        public Builder addAllData(List<CategoryIdentifier> data) {
             if (data != null) {
                 this.data.addAll(data);
             }

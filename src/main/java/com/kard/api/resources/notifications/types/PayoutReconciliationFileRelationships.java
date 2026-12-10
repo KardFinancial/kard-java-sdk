@@ -29,6 +29,10 @@ public final class PayoutReconciliationFileRelationships {
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return The Files API record for this file. Its <code>id</code> is the <code>id</code> Get Files returns, so the notification
+     * can be matched to the record and the download URL re-presigned after it expires.
+     */
     @JsonProperty("file")
     public RelationshipSingle getFile() {
         return file;
@@ -65,6 +69,10 @@ public final class PayoutReconciliationFileRelationships {
     }
 
     public interface FileStage {
+        /**
+         * <p>The Files API record for this file. Its <code>id</code> is the <code>id</code> Get Files returns, so the notification
+         * can be matched to the record and the download URL re-presigned after it expires.</p>
+         */
         _FinalStage file(@NotNull RelationshipSingle file);
 
         Builder from(PayoutReconciliationFileRelationships other);
@@ -93,6 +101,13 @@ public final class PayoutReconciliationFileRelationships {
             return this;
         }
 
+        /**
+         * <p>The Files API record for this file. Its <code>id</code> is the <code>id</code> Get Files returns, so the notification
+         * can be matched to the record and the download URL re-presigned after it expires.</p>
+         * <p>The Files API record for this file. Its <code>id</code> is the <code>id</code> Get Files returns, so the notification
+         * can be matched to the record and the download URL re-presigned after it expires.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("file")
         public _FinalStage file(@NotNull RelationshipSingle file) {

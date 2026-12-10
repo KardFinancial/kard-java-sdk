@@ -5,15 +5,15 @@ package com.kard.api.resources.transactions;
 
 import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
+import com.kard.api.resources.transactions.requests.CreateAuditRequestBody;
+import com.kard.api.resources.transactions.requests.CreateFileUploadRequestBody;
+import com.kard.api.resources.transactions.requests.FraudulentTransactionRequestBody;
 import com.kard.api.resources.transactions.requests.GetEarnedRewardsRequest;
-import com.kard.api.resources.transactions.types.CreateAuditRequestBody;
+import com.kard.api.resources.transactions.requests.TransactionsRequestBody;
 import com.kard.api.resources.transactions.types.CreateAuditResponseBody;
-import com.kard.api.resources.transactions.types.CreateFileUploadRequestBody;
 import com.kard.api.resources.transactions.types.CreateFileUploadUrlResponse;
 import com.kard.api.resources.transactions.types.FraudulentTransactionObject;
-import com.kard.api.resources.transactions.types.FraudulentTransactionRequestBody;
 import com.kard.api.resources.transactions.types.GetEarnedRewardsResponse;
-import com.kard.api.resources.transactions.types.TransactionsRequestBody;
 import com.kard.api.resources.transactions.types.TransactionsResponse;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,7 +42,8 @@ public class AsyncTransactionsClient {
      * <li><code>coreTransaction</code>: For transactions from core banking systems with limited card-level data.<br/></li>
      * </ul>
      * <p><b>Required scopes:</b> <code>transaction:write</code><br/>
-     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.</p>
+     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.<br/>
+     * <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as <code>429</code> items in a <code>207</code> response, and the rest of the batch is queued. Send only those again, with the same <code>id</code>, after the <code>Retry-After</code> header. If none of the batch could be queued, the whole response is a <code>429</code> that lists each transaction. See <a href="/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches">Rate Limits</a>.</p>
      */
     public CompletableFuture<TransactionsResponse> create(String organizationId, TransactionsRequestBody request) {
         return this.rawClient.create(organizationId, request).thenApply(response -> response.body());
@@ -56,7 +57,8 @@ public class AsyncTransactionsClient {
      * <li><code>coreTransaction</code>: For transactions from core banking systems with limited card-level data.<br/></li>
      * </ul>
      * <p><b>Required scopes:</b> <code>transaction:write</code><br/>
-     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.</p>
+     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.<br/>
+     * <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as <code>429</code> items in a <code>207</code> response, and the rest of the batch is queued. Send only those again, with the same <code>id</code>, after the <code>Retry-After</code> header. If none of the batch could be queued, the whole response is a <code>429</code> that lists each transaction. See <a href="/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches">Rate Limits</a>.</p>
      */
     public CompletableFuture<TransactionsResponse> create(
             String organizationId, TransactionsRequestBody request, RequestOptions requestOptions) {

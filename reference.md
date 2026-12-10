@@ -34,7 +34,7 @@ client.auth().getToken(
 <dl>
 <dd>
 
-**xKardTargetIssuer:** `Optional<String>` — (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
+**kardTargetIssuer:** `Optional<String>` — (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
     
 </dd>
 </dl>
@@ -101,9 +101,9 @@ client.files().getMetadata(
             Arrays.asList(FilesMetadataSortOptions.SENT_DATE_DESC)
         )
         .pageSize(5)
-        .filterDateFrom("2025-02-20T21:56:23Z")
-        .filterDateTo("2025-03-20T21:56:23Z")
-        .filterFileType(FileType.EARNED_REWARD_APPROVED_DAILY_RECONCILIATION_FILE)
+        .filterDateFrom("2026-08-01T00:00:00Z")
+        .filterDateTo("2026-08-31T23:59:59Z")
+        .filterFileType(FileType.PAYOUT_RECONCILIATION_FILE)
         .build()
 );
 ```
@@ -128,7 +128,7 @@ client.files().getMetadata(
 <dl>
 <dd>
 
-**filterDateFrom:** `Optional<String>` — Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month.
+**filterDateFrom:** `Optional<String>` — Start of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month.
     
 </dd>
 </dl>
@@ -136,7 +136,7 @@ client.files().getMetadata(
 <dl>
 <dd>
 
-**filterDateTo:** `Optional<String>` — End date for filtering files (format ISO8601). If not provided, defaults to current date.
+**filterDateTo:** `Optional<String>` — End of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date.
     
 </dd>
 </dl>
@@ -144,7 +144,7 @@ client.files().getMetadata(
 <dl>
 <dd>
 
-**filterFileType:** `Optional<FileType>` — The document file type.
+**filterFileType:** `Optional<FileType>` — File type to return. `payoutReconciliationFile` and its deprecated alias `monthlyReconciliationFile` return the same files; `type` on each record echoes the name used in the filter.
     
 </dd>
 </dl>
@@ -188,252 +188,6 @@ client.files().getMetadata(
 </dl>
 </details>
 
-## Subscriptions
-<details><summary><code>client.notifications.subscriptions.get(organizationId) -> SubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
-<b>Required scopes:</b> `notifications:read`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.notifications().subscriptions().get(
-    "organization-123",
-    GetSubscriptionsRequest
-        .builder()
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterEventName:** `Optional<NotificationType>` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.notifications.subscriptions.create(organizationId, request) -> CreateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to subscribe to notification events.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.notifications().subscriptions().create(
-    "organization-123",
-    SubscriptionRequestBody
-        .builder()
-        .data(
-            Arrays.asList(
-                SubscriptionRequestUnion.subscription(
-                    SubscriptionRequest
-                        .builder()
-                        .attributes(
-                            SubscriptionRequestAttributes
-                                .builder()
-                                .eventName(NotificationType.EARNED_REWARD_APPROVED)
-                                .webhookUrl("https://webhookUrl.com/post")
-                                .enabled(true)
-                                .build()
-                        )
-                        .build()
-                )
-            )
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `SubscriptionRequestBody` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.notifications.subscriptions.update(organizationId, subscriptionId, request) -> UpdateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to update existing notification subscriptions.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.notifications().subscriptions().update(
-    "organization-123",
-    "subscription-123",
-    UpdateSubscriptionRequestBody
-        .builder()
-        .data(
-            UpdateSubscriptionRequestUnion.subscription(
-                UpdateSubscriptionRequest
-                    .builder()
-                    .attributes(
-                        UpdateSubscriptionRequestAttributes
-                            .builder()
-                            .eventName(NotificationType.EARNED_REWARD_APPROVED)
-                            .webhookUrl("https://webhookUrl.com/post")
-                            .enabled(true)
-                            .build()
-                    )
-                    .build()
-            )
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**subscriptionId:** `String` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateSubscriptionRequestBody` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## Organizations
 <details><summary><code>client.organizations.get() -> ExternalOrganizationResponse</code></summary>
 <dl>
@@ -464,1194 +218,6 @@ Retrieve organization details for the authenticated issuer
 ```java
 client.organizations().get();
 ```
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Children
-<details><summary><code>client.organizations.children.list(organizationId) -> ChildOrganizationListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List child organizations belonging to the authenticated issuer
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().children().list(
-    "organizationId",
-    ListChildrenRequest
-        .builder()
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageAfter:** `Optional<String>` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageSize:** `Optional<Integer>` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.create(organizationId, request) -> ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().children().create(
-    "organizationId",
-    CreateChildRequestBody
-        .builder()
-        .data(
-            CreateChildRequestData
-                .builder()
-                .attributes(
-                    CreateChildAttributes
-                        .builder()
-                        .name("name")
-                        .build()
-                )
-                .build()
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreateChildRequestBody` — Child organization data for creation
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.get(organizationId, childId) -> ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().children().get("organizationId", "childId");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `String` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.update(organizationId, childId, request) -> ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Update a child organization. Only the name can be changed.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().children().update(
-    "organizationId",
-    "childId",
-    UpdateChildRequestBody
-        .builder()
-        .data(
-            UpdateChildRequestData
-                .builder()
-                .attributes(
-                    UpdateChildAttributes
-                        .builder()
-                        .build()
-                )
-                .build()
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `String` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateChildRequestBody` — Child organization data for update
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.delete(organizationId, childId) -> DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().children().delete("organizationId", "childId");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `String` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## ContentStrategies
-<details><summary><code>client.organizations.contentStrategies.create(organizationId, request) -> ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a content strategy for the organization. The strategy name must be unique within the organization.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().contentStrategies().create(
-    "org-123",
-    CreateContentStrategyRequestBody
-        .builder()
-        .data(
-            CreateContentStrategyRequestData
-                .builder()
-                .attributes(
-                    CreateContentStrategyAttributes
-                        .builder()
-                        .name("Featured Travel")
-                        .filters(
-                            ContentStrategyFilters
-                                .builder()
-                                .offerFeatures(
-                                    Optional.of(
-                                        Arrays.asList(OfferFeatures.INTERACTIVE)
-                                    )
-                                )
-                                .build()
-                        )
-                        .sort(ContentStrategySort.HIGHEST_CASHBACK)
-                        .categories(
-                            Arrays.asList(CategoryOption.TRAVEL)
-                        )
-                        .categoryExclusions(
-                            Arrays.asList(CategoryOption.GAS)
-                        )
-                        .merchantExclusions(
-                            Arrays.asList("merchant-abc")
-                        )
-                        .build()
-                )
-                .build()
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreateContentStrategyRequestBody` — Content strategy data for creation
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.list(organizationId) -> ContentStrategyListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List content strategies belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().contentStrategies().list(
-    "organizationId",
-    ListContentStrategiesRequest
-        .builder()
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterName:** `Optional<String>` — Filter by exact content strategy name (unique within an organization)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageAfter:** `Optional<String>` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageSize:** `Optional<Integer>` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.get(organizationId, contentStrategyId) -> ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific content strategy
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().contentStrategies().get("organizationId", "contentStrategyId");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `String` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.update(organizationId, contentStrategyId, request) -> ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().contentStrategies().update(
-    "organizationId",
-    "contentStrategyId",
-    UpdateContentStrategyRequestBody
-        .builder()
-        .data(
-            UpdateContentStrategyRequestData
-                .builder()
-                .attributes(
-                    UpdateContentStrategyAttributes
-                        .builder()
-                        .name("name")
-                        .filters(
-                            ContentStrategyFilters
-                                .builder()
-                                .build()
-                        )
-                        .categories(
-                            Arrays.asList(CategoryOption.ARTS_ENTERTAINMENT, CategoryOption.ARTS_ENTERTAINMENT)
-                        )
-                        .categoryExclusions(
-                            Arrays.asList(CategoryOption.ARTS_ENTERTAINMENT, CategoryOption.ARTS_ENTERTAINMENT)
-                        )
-                        .merchantExclusions(
-                            Arrays.asList("merchantExclusions", "merchantExclusions")
-                        )
-                        .build()
-                )
-                .build()
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `String` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateContentStrategyRequestBody` — Content strategy data for update
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.contentStrategies.delete(organizationId, contentStrategyId) -> DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().contentStrategies().delete("organizationId", "contentStrategyId");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `String` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Placements
-<details><summary><code>client.organizations.placements.create(organizationId, request) -> PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().placements().create(
-    "org-123",
-    CreatePlacementRequestBody
-        .builder()
-        .data(
-            CreatePlacementDataUnion.placement(
-                CreateStandardPlacementData
-                    .builder()
-                    .attributes(
-                        CreateStandardAttributes
-                            .builder()
-                            .name("Homepage Banner")
-                            .availableSlots(5)
-                            .build()
-                    )
-                    .build()
-            )
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreatePlacementRequestBody` — Placement data for creation
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.list(organizationId) -> PlacementListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List placements belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().placements().list(
-    "organizationId",
-    ListPlacementsRequest
-        .builder()
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterType:** `Optional<PlacementTypeFilter>` — Filter by placement type (placement, placementPushNotification, placementEmail, placementBatchActivation, or placementGroup)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterName:** `Optional<String>` — Filter by exact placement name (unique within an organization per type)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterContentStrategyId:** `Optional<String>` — Filter by the ID of the content strategy linked to the placement
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `Optional<String>` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageAfter:** `Optional<String>` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageSize:** `Optional<Integer>` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.get(organizationId, placementId) -> PlacementResource</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().placements().get(
-    "organizationId",
-    "placementId",
-    GetPlacementRequest
-        .builder()
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `String` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `Optional<String>` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.update(organizationId, placementId, request) -> PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().placements().update(
-    "organizationId",
-    "placementId",
-    UpdatePlacementRequestBody
-        .builder()
-        .data(
-            UpdatePlacementDataUnion.placement(
-                UpdateStandardPlacementData
-                    .builder()
-                    .attributes(
-                        UpdateStandardAttributes
-                            .builder()
-                            .name("name")
-                            .availableSlots(1)
-                            .build()
-                    )
-                    .build()
-            )
-        )
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `String` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdatePlacementRequestBody` — Placement data for update
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.delete(organizationId, placementId) -> DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.organizations().placements().delete("organizationId", "placementId");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `String` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `String` — Unique identifier of the placement (UUID v7)
-    
 </dd>
 </dl>
 </dd>
@@ -1721,7 +287,8 @@ Please use the correct type when calling the endpoint:
 - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
 <b>Required scopes:</b> `transaction:write`<br/>
-<b>Note:</b> `Maximum of 500 transactions can be created per request`.
+<b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+<b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 </dd>
 </dl>
 </dd>
@@ -1782,6 +349,7 @@ client.transactions().create(
                                 .retrievalReferenceNumber("100804333919")
                                 .systemTraceAuditNumber("333828")
                                 .acquirerReferenceNumber("1234567890123456789012345678")
+                                .classification(TransactionClassification.PURCHASE)
                                 .cardProductId("1234567890123456789012345678")
                                 .processorMids(
                                     ProcessorMid.visa(
@@ -1827,7 +395,12 @@ client.transactions().create(
 <dl>
 <dd>
 
-**request:** `TransactionsRequestBody` 
+**data:** `List<Transactions>` 
+
+Discriminated union representing the request body for submitting a transaction.
+Use `type` to distinguish between the two:
+- `transaction`: For transactions requiring processing and matching by the Kard system.
+- `coreTransaction`: For transactions from core banking systems with limited card-level data.
     
 </dd>
 </dl>
@@ -1912,7 +485,7 @@ client.transactions().createFraudMarkers(
 <dl>
 <dd>
 
-**request:** `FraudulentTransactionRequestBody` 
+**data:** `List<FraudulentTransactionData>` — List of fraudulent transactions to report
     
 </dd>
 </dl>
@@ -2007,7 +580,7 @@ client.transactions().createAudits(
 <dl>
 <dd>
 
-**request:** `CreateAuditRequestBody` 
+**data:** `List<CreateAuditRequestDataUnion>` 
     
 </dd>
 </dl>
@@ -2103,7 +676,7 @@ client.transactions().createBulkTransactionsUploadUrl(
 <dl>
 <dd>
 
-**request:** `CreateFileUploadRequestBody` 
+**data:** `List<CreateFileUploadData>` — List of file upload requests (1–10 items per request).
     
 </dd>
 </dl>
@@ -2293,12 +866,43 @@ client.users().create(
                                 .enrolledRewards(
                                     Arrays.asList(EnrolledRewardsType.CARDLINKED)
                                 )
-                                .zipCode("11238")
                                 .email("user@example.com")
                                 .hashedEmail("a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1")
-                                .phoneNumber("+14155552671")
                                 .birthYear("1990")
                                 .historicalTransactionsSent(true)
+                                .phoneNumbers(
+                                    Optional.of(
+                                        Arrays.asList(
+                                            PhoneNumber
+                                                .builder()
+                                                .number("+14155552671")
+                                                .type(PhoneNumberType.MOBILE)
+                                                .build(),
+                                            PhoneNumber
+                                                .builder()
+                                                .number("+12125550188")
+                                                .type(PhoneNumberType.HOME)
+                                                .build()
+                                        )
+                                    )
+                                )
+                                .postalCodes(
+                                    Optional.of(
+                                        Arrays.asList(
+                                            PostalCode
+                                                .builder()
+                                                .code("11238")
+                                                .type(PostalCodeType.PHYSICAL)
+                                                .build(),
+                                            PostalCode
+                                                .builder()
+                                                .code("10028")
+                                                .type(PostalCodeType.BILLING)
+                                                .build()
+                                        )
+                                    )
+                                )
+                                .federatedUserId("9876543210")
                                 .build()
                         )
                         .build()
@@ -2330,6 +934,70 @@ client.users().create(
 <dd>
 
 **request:** `CreateUsersObject` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.users.get(organizationId, userId) -> UserResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the details on a specified user.<br/>
+<br/>
+<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.users().get("organization-123", "user-123");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**userId:** `String` 
     
 </dd>
 </dl>
@@ -2386,11 +1054,42 @@ client.users().update(
                             .enrolledRewards(
                                 Arrays.asList(EnrolledRewardsType.CARDLINKED)
                             )
-                            .zipCode("11238")
                             .email("user@example.com")
                             .hashedEmail("a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1")
-                            .phoneNumber("+14155552671")
                             .birthYear("1990")
+                            .phoneNumbers(
+                                Optional.of(
+                                    Arrays.asList(
+                                        PhoneNumber
+                                            .builder()
+                                            .number("+14155552671")
+                                            .type(PhoneNumberType.MOBILE)
+                                            .build(),
+                                        PhoneNumber
+                                            .builder()
+                                            .number("+12125550188")
+                                            .type(PhoneNumberType.HOME)
+                                            .build()
+                                    )
+                                )
+                            )
+                            .postalCodes(
+                                Optional.of(
+                                    Arrays.asList(
+                                        PostalCode
+                                            .builder()
+                                            .code("11238")
+                                            .type(PostalCodeType.PHYSICAL)
+                                            .build(),
+                                        PostalCode
+                                            .builder()
+                                            .code("10028")
+                                            .type(PostalCodeType.BILLING)
+                                            .build()
+                                    )
+                                )
+                            )
+                            .federatedUserId("9876543210")
                             .build()
                     )
                     .build()
@@ -2428,7 +1127,7 @@ client.users().update(
 <dl>
 <dd>
 
-**request:** `UpdateUserObject` 
+**data:** `UpdateUserRequestDataUnion` 
     
 </dd>
 </dl>
@@ -2504,7 +1203,8 @@ client.users().delete("organization-123", "user-123");
 </dl>
 </details>
 
-<details><summary><code>client.users.get(organizationId, userId) -> UserResponseObject</code></summary>
+## Issuers Attributions
+<details><summary><code>client.issuers.attributions.listAttributions(organizationId) -> ListAttributionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2516,9 +1216,13 @@ client.users().delete("organization-123", "user-123");
 <dl>
 <dd>
 
-Call this endpoint to fetch the details on a specified user.<br/>
-<br/>
-<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+Retrieve the attribution events Kard stores for transaction matching, newest `eventDate` first.
+These are the activations and impressions that count toward matching, plus every activate and boost
+sent through the CTA endpoints. It is not a log of every impression, view or click.
+
+`filter[startDate]` and `filter[endDate]` are required when `filter[userId]` is not provided, with a window of 31 days at most.
+
+<b>Required scopes:</b> `rewards/attributions.read`
 </dd>
 </dl>
 </dd>
@@ -2533,7 +1237,18 @@ Call this endpoint to fetch the details on a specified user.<br/>
 <dd>
 
 ```java
-client.users().get("organization-123", "user-123");
+client.issuers().attributions().listAttributions(
+    "organization-123",
+    ListAttributionsRequest
+        .builder()
+        .filterEventCode(
+            Arrays.asList(EventCode.ACTIVATE)
+        )
+        .filterUserId("user-123")
+        .filterType(AttributionType.OFFER_ATTRIBUTION)
+        .filterEntityId("offer-456")
+        .build()
+);
 ```
 </dd>
 </dl>
@@ -2556,7 +1271,1614 @@ client.users().get("organization-123", "user-123");
 <dl>
 <dd>
 
-**userId:** `String` 
+**filterUserId:** `Optional<String>` — Return events for this user only
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterType:** `Optional<AttributionType>` — Return events of this attribution type only
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEntityId:** `Optional<String>` — The offer, notification or slot ID, depending on `filter[type]`. To look up an offer, use it with `filter[type]=offerAttribution`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEventCode:** `Optional<EventCode>` — Return events with any of these event codes
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterMedium:** `Optional<AttributionMedium>` — Return events with any of these mediums
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterRank:** `Optional<Integer>` — Match `state.rank`, the offer's position in the list when the event happened. Only events recorded after this endpoint launched carry `state`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterPlacementId:** `Optional<String>` — Match `state.placementId`. Only events recorded after this endpoint launched carry `state`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterStartDate:** `Optional<OffsetDateTime>` — Return events with `eventDate` at or after this time (ISO 8601, inclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEndDate:** `Optional<OffsetDateTime>` — Return events with `eventDate` before this time (ISO 8601, exclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `Optional<String>` — Cursor for forward pagination (next page), taken from `links.next`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageBefore:** `Optional<String>` — Cursor for backward pagination (previous page), taken from `links.prev`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `Optional<Integer>` — Number of items per page. Defaults to 10 if not specified and maximum value allowed 100 items per page.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Notifications Subscriptions
+<details><summary><code>client.notifications.subscriptions.get(organizationId) -> SubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
+<b>Required scopes:</b> `notifications:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.notifications().subscriptions().get(
+    "organization-123",
+    GetSubscriptionsRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEventName:** `Optional<NotificationType>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notifications.subscriptions.create(organizationId, request) -> CreateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to subscribe to notification events.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.notifications().subscriptions().create(
+    "organization-123",
+    SubscriptionRequestBody
+        .builder()
+        .data(
+            Arrays.asList(
+                SubscriptionRequestUnion.subscription(
+                    SubscriptionRequest
+                        .builder()
+                        .attributes(
+                            SubscriptionRequestAttributes
+                                .builder()
+                                .eventName(NotificationType.EARNED_REWARD_APPROVED)
+                                .webhookUrl("https://webhookUrl.com/post")
+                                .enabled(true)
+                                .build()
+                        )
+                        .build()
+                )
+            )
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `List<SubscriptionRequestUnion>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notifications.subscriptions.update(organizationId, subscriptionId, request) -> UpdateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to update existing notification subscriptions.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.notifications().subscriptions().update(
+    "organization-123",
+    "subscription-123",
+    UpdateSubscriptionRequestBody
+        .builder()
+        .data(
+            UpdateSubscriptionRequestUnion.subscription(
+                UpdateSubscriptionRequest
+                    .builder()
+                    .attributes(
+                        UpdateSubscriptionRequestAttributes
+                            .builder()
+                            .eventName(NotificationType.EARNED_REWARD_APPROVED)
+                            .webhookUrl("https://webhookUrl.com/post")
+                            .enabled(true)
+                            .build()
+                    )
+                    .build()
+            )
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subscriptionId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdateSubscriptionRequestUnion` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Children
+<details><summary><code>client.organizations.children.list(organizationId) -> ChildOrganizationListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List child organizations belonging to the authenticated issuer
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().children().list(
+    "organizationId",
+    ListChildrenRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `Optional<String>` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `Optional<Integer>` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.create(organizationId, request) -> ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().children().create(
+    "organizationId",
+    CreateChildRequestBody
+        .builder()
+        .data(
+            CreateChildRequestData
+                .builder()
+                .attributes(
+                    CreateChildAttributes
+                        .builder()
+                        .name("name")
+                        .build()
+                )
+                .build()
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreateChildRequestData` — Child organization data for creation
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.get(organizationId, childId) -> ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().children().get("organizationId", "childId");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `String` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.delete(organizationId, childId) -> DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().children().delete("organizationId", "childId");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `String` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.update(organizationId, childId, request) -> ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a child organization. Only the name can be changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().children().update(
+    "organizationId",
+    "childId",
+    UpdateChildRequestBody
+        .builder()
+        .data(
+            UpdateChildRequestData
+                .builder()
+                .attributes(
+                    UpdateChildAttributes
+                        .builder()
+                        .build()
+                )
+                .build()
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `String` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdateChildRequestData` — Child organization data for update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations ContentStrategies
+<details><summary><code>client.organizations.contentStrategies.list(organizationId) -> ContentStrategyListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List content strategies belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().contentStrategies().list(
+    "organizationId",
+    ListContentStrategiesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterName:** `Optional<String>` — Filter by exact content strategy name (unique within an organization)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `Optional<String>` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `Optional<Integer>` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.create(organizationId, request) -> ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a content strategy for the organization. The strategy name must be unique within the organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().contentStrategies().create(
+    "org-123",
+    CreateContentStrategyRequestBody
+        .builder()
+        .data(
+            CreateContentStrategyRequestData
+                .builder()
+                .attributes(
+                    CreateContentStrategyAttributes
+                        .builder()
+                        .name("Featured Travel")
+                        .filters(
+                            ContentStrategyFilters
+                                .builder()
+                                .merchants(
+                                    Optional.of(
+                                        Arrays.asList("merchant-123")
+                                    )
+                                )
+                                .offerFeatures(
+                                    Optional.of(
+                                        Arrays.asList(OfferFeatures.INTERACTIVE)
+                                    )
+                                )
+                                .build()
+                        )
+                        .sort(ContentStrategySort.HIGHEST_CASHBACK)
+                        .categories(
+                            Arrays.asList(CategoryOption.TRAVEL)
+                        )
+                        .categoryExclusions(
+                            Arrays.asList(CategoryOption.GAS)
+                        )
+                        .merchantExclusions(
+                            Arrays.asList("merchant-abc")
+                        )
+                        .build()
+                )
+                .build()
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreateContentStrategyRequestData` — Content strategy data for creation
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.get(organizationId, contentStrategyId) -> ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific content strategy
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().contentStrategies().get("organizationId", "contentStrategyId");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `String` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.update(organizationId, contentStrategyId, request) -> ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().contentStrategies().update(
+    "organizationId",
+    "contentStrategyId",
+    UpdateContentStrategyRequestBody
+        .builder()
+        .data(
+            UpdateContentStrategyRequestData
+                .builder()
+                .attributes(
+                    UpdateContentStrategyAttributes
+                        .builder()
+                        .name("name")
+                        .filters(
+                            ContentStrategyFilters
+                                .builder()
+                                .build()
+                        )
+                        .categories(
+                            Arrays.asList(CategoryOption.ARTS_ENTERTAINMENT)
+                        )
+                        .categoryExclusions(
+                            Arrays.asList(CategoryOption.ARTS_ENTERTAINMENT)
+                        )
+                        .merchantExclusions(
+                            Arrays.asList("merchantExclusions")
+                        )
+                        .build()
+                )
+                .build()
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `String` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdateContentStrategyRequestData` — Content strategy data for update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.contentStrategies.delete(organizationId, contentStrategyId) -> DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().contentStrategies().delete("organizationId", "contentStrategyId");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `String` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Placements
+<details><summary><code>client.organizations.placements.list(organizationId) -> PlacementListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List placements belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().placements().list(
+    "organizationId",
+    ListPlacementsRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterType:** `Optional<PlacementTypeFilter>` — Filter by placement type (placement, placementPushNotification, placementEmail, placementBatchActivation, or placementGroup)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterName:** `Optional<String>` — Filter by exact placement name (unique within an organization per type)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterContentStrategyId:** `Optional<String>` — Filter by the ID of the content strategy linked to the placement
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include:** `Optional<String>` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `Optional<String>` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `Optional<Integer>` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.create(organizationId, request) -> PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().placements().create(
+    "org-123",
+    CreatePlacementRequestBody
+        .builder()
+        .data(
+            CreatePlacementDataUnion.placement(
+                CreateStandardPlacementData
+                    .builder()
+                    .attributes(
+                        CreateStandardAttributes
+                            .builder()
+                            .name("Homepage Banner")
+                            .availableSlots(5)
+                            .build()
+                    )
+                    .build()
+            )
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreatePlacementDataUnion` — Placement data for creation
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.get(organizationId, placementId) -> PlacementResource</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().placements().get(
+    "organizationId",
+    "placementId",
+    GetPlacementRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `String` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include:** `Optional<String>` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.update(organizationId, placementId, request) -> PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().placements().update(
+    "organizationId",
+    "placementId",
+    UpdatePlacementRequestBody
+        .builder()
+        .data(
+            UpdatePlacementDataUnion.placement(
+                UpdateStandardPlacementData
+                    .builder()
+                    .attributes(
+                        UpdateStandardAttributes
+                            .builder()
+                            .name("name")
+                            .availableSlots(1)
+                            .build()
+                    )
+                    .build()
+            )
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `String` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdatePlacementDataUnion` — Placement data for update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.delete(organizationId, placementId) -> DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().placements().delete("organizationId", "placementId");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `String` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.createOnDemand(organizationId, request) -> OnDemandPlacementResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organizations().placements().createOnDemand(
+    "org-123",
+    CreateOnDemandPlacementRequestBody
+        .builder()
+        .data(
+            CreateOnDemandPlacementData
+                .builder()
+                .type("placementOnDemand")
+                .attributes(
+                    CreateOnDemandPlacementAttributes
+                        .builder()
+                        .medium(OnDemandMedium.PUSH)
+                        .placementId("01961e5a-b74c-7d42-8456-d3a1f2c90e71")
+                        .build()
+                )
+                .build()
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `String` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreateOnDemandPlacementData` — On-demand placement fire parameters
     
 </dd>
 </dl>
@@ -2681,7 +3003,12 @@ client.users().attributions().create(
 <dl>
 <dd>
 
-**request:** `CreateAttributionRequestObject` 
+**data:** `List<CreateAttributionRequestUnion>` 
+
+Discriminated union representing the request body for submitting attribution events.
+Use `type` to distinguish between the two:
+- `offerAttribution`: Events related to viewing or interacting with an offer.
+- `notificationAttribution`: Events related to viewing or interacting with a notification.
     
 </dd>
 </dl>
@@ -2966,7 +3293,7 @@ client.users().attributions().activatePlacementSlot("organization-123", "user-12
 </dl>
 </details>
 
-## WebView
+## Users Auth
 <details><summary><code>client.users.auth.getWebViewToken(organizationId, userId) -> WebViewTokenResponse</code></summary>
 <dl>
 <dd>
@@ -3029,7 +3356,7 @@ client.users().auth().getWebViewToken("organization-123", "user-123");
 </dl>
 </details>
 
-## Rewards
+## Users Rewards
 <details><summary><code>client.users.rewards.offers(organizationId, userId) -> OffersResponseObject</code></summary>
 <dl>
 <dd>
@@ -3134,7 +3461,7 @@ client.users().rewards().offers(
 <dl>
 <dd>
 
-**filterPurchaseChannel:** `Optional<List<PurchaseChannel>>` 
+**filterPurchaseChannel:** `Optional<PurchaseChannel>` 
     
 </dd>
 </dl>
@@ -3151,6 +3478,14 @@ client.users().rewards().offers(
 <dd>
 
 **filterIsTargeted:** `Optional<Boolean>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterHasInteracted:** `Optional<Boolean>` — When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
     
 </dd>
 </dl>
@@ -3175,6 +3510,14 @@ client.users().rewards().offers(
 <dd>
 
 **supportedComponents:** `Optional<ComponentType>` — UI component types to include in the response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeWebViewLinks:** `Optional<Boolean>` — When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>
@@ -3280,6 +3623,14 @@ client.users().rewards().placementContent(
 <dd>
 
 **supportedComponents:** `Optional<ComponentType>` — UI component types to include in the response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeWebViewLinks:** `Optional<Boolean>` — When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>
@@ -3470,6 +3821,14 @@ client.users().rewards().locations(
 <dd>
 
 **supportedComponents:** `Optional<ComponentType>` — UI component types to include in included offers.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeWebViewLinks:** `Optional<Boolean>` — When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>

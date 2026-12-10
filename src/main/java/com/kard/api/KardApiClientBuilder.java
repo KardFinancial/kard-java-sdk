@@ -264,15 +264,15 @@ public class KardApiClientBuilder {
 
         private final String clientSecret;
 
-        private String xKardTargetIssuer = null;
+        private String kardTargetIssuer = null;
 
         _CredentialsAuth(String clientId, String clientSecret) {
             this.clientId = clientId;
             this.clientSecret = clientSecret;
         }
 
-        public _CredentialsAuth xKardTargetIssuer(String xKardTargetIssuer) {
-            this.xKardTargetIssuer = xKardTargetIssuer;
+        public _CredentialsAuth kardTargetIssuer(String kardTargetIssuer) {
+            this.kardTargetIssuer = kardTargetIssuer;
             return this;
         }
 
@@ -282,7 +282,7 @@ public class KardApiClientBuilder {
             ClientOptions baseOptions = buildClientOptions();
             AuthClient authClient = new AuthClient(baseOptions);
             OAuthTokenSupplier oAuthTokenSupplier =
-                    new OAuthTokenSupplier(this.clientId, this.clientSecret, this.xKardTargetIssuer, authClient);
+                    new OAuthTokenSupplier(this.clientId, this.clientSecret, this.kardTargetIssuer, authClient);
             ClientOptions finalOptions = ClientOptions.Builder.from(baseOptions)
                     .addHeader("Authorization", oAuthTokenSupplier)
                     .build();

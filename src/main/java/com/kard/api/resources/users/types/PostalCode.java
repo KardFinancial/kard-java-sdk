@@ -42,7 +42,7 @@ public final class PostalCode {
     }
 
     /**
-     * @return Kind of postal code. Inferred when omitted.
+     * @return Kind of postal code. Inferred when omitted, as described on <code>postalCodes</code>.
      */
     @JsonProperty("type")
     public Optional<PostalCodeType> getType() {
@@ -95,7 +95,7 @@ public final class PostalCode {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>Kind of postal code. Inferred when omitted.</p>
+         * <p>Kind of postal code. Inferred when omitted, as described on <code>postalCodes</code>.</p>
          */
         _FinalStage type(Optional<PostalCodeType> type);
 
@@ -133,7 +133,7 @@ public final class PostalCode {
         }
 
         /**
-         * <p>Kind of postal code. Inferred when omitted.</p>
+         * <p>Kind of postal code. Inferred when omitted, as described on <code>postalCodes</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -143,7 +143,7 @@ public final class PostalCode {
         }
 
         /**
-         * <p>Kind of postal code. Inferred when omitted.</p>
+         * <p>Kind of postal code. Inferred when omitted, as described on <code>postalCodes</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "type", nulls = Nulls.SKIP)

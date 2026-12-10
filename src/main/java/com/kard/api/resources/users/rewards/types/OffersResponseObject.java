@@ -28,7 +28,7 @@ public final class OffersResponseObject {
 
     private final Links links;
 
-    private final Optional<List<EligibilityOfferIncluded>> included;
+    private final Optional<List<CategoryIncluded>> included;
 
     private final Optional<OffersMeta> meta;
 
@@ -37,7 +37,7 @@ public final class OffersResponseObject {
     private OffersResponseObject(
             List<OfferDataUnion> data,
             Links links,
-            Optional<List<EligibilityOfferIncluded>> included,
+            Optional<List<CategoryIncluded>> included,
             Optional<OffersMeta> meta,
             Map<String, Object> additionalProperties) {
         this.data = data;
@@ -58,7 +58,7 @@ public final class OffersResponseObject {
     }
 
     @JsonProperty("included")
-    public Optional<List<EligibilityOfferIncluded>> getIncluded() {
+    public Optional<List<CategoryIncluded>> getIncluded() {
         return included;
     }
 
@@ -118,9 +118,9 @@ public final class OffersResponseObject {
 
         _FinalStage addAllData(List<OfferDataUnion> data);
 
-        _FinalStage included(Optional<List<EligibilityOfferIncluded>> included);
+        _FinalStage included(Optional<List<CategoryIncluded>> included);
 
-        _FinalStage included(List<EligibilityOfferIncluded> included);
+        _FinalStage included(List<CategoryIncluded> included);
 
         _FinalStage meta(Optional<OffersMeta> meta);
 
@@ -133,7 +133,7 @@ public final class OffersResponseObject {
 
         private Optional<OffersMeta> meta = Optional.empty();
 
-        private Optional<List<EligibilityOfferIncluded>> included = Optional.empty();
+        private Optional<List<CategoryIncluded>> included = Optional.empty();
 
         private List<OfferDataUnion> data = new ArrayList<>();
 
@@ -172,14 +172,14 @@ public final class OffersResponseObject {
         }
 
         @java.lang.Override
-        public _FinalStage included(List<EligibilityOfferIncluded> included) {
+        public _FinalStage included(List<CategoryIncluded> included) {
             this.included = Optional.ofNullable(included);
             return this;
         }
 
         @java.lang.Override
         @JsonSetter(value = "included", nulls = Nulls.SKIP)
-        public _FinalStage included(Optional<List<EligibilityOfferIncluded>> included) {
+        public _FinalStage included(Optional<List<CategoryIncluded>> included) {
             this.included = included;
             return this;
         }

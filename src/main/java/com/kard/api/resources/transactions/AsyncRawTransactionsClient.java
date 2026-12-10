@@ -12,28 +12,23 @@ import com.kard.api.core.MediaTypes;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.core.QueryStringMapper;
 import com.kard.api.core.RequestOptions;
-import com.kard.api.resources.commons.errors.ConflictError;
-import com.kard.api.resources.commons.errors.DoesNotExistError;
-import com.kard.api.resources.commons.errors.ForbiddenError;
-import com.kard.api.resources.commons.errors.InternalServerError;
-import com.kard.api.resources.commons.errors.InvalidRequest;
-import com.kard.api.resources.commons.errors.UnauthorizedError;
+import com.kard.api.errors.BadRequestError;
+import com.kard.api.errors.ConflictError;
+import com.kard.api.errors.ForbiddenError;
+import com.kard.api.errors.InternalServerError;
+import com.kard.api.errors.NotFoundError;
+import com.kard.api.errors.TooManyRequestsError;
+import com.kard.api.errors.UnauthorizedError;
 import com.kard.api.resources.commons.types.ErrorResponse;
-import com.kard.api.resources.transactions.errors.CreateAuditMultiStatus;
-import com.kard.api.resources.transactions.errors.CreateIncomingTransactionsMultiStatus;
-import com.kard.api.resources.transactions.errors.FraudMultiStatus;
+import com.kard.api.resources.transactions.requests.CreateAuditRequestBody;
+import com.kard.api.resources.transactions.requests.CreateFileUploadRequestBody;
+import com.kard.api.resources.transactions.requests.FraudulentTransactionRequestBody;
 import com.kard.api.resources.transactions.requests.GetEarnedRewardsRequest;
-import com.kard.api.resources.transactions.types.CreateAuditMultiStatusResponse;
-import com.kard.api.resources.transactions.types.CreateAuditRequestBody;
+import com.kard.api.resources.transactions.requests.TransactionsRequestBody;
 import com.kard.api.resources.transactions.types.CreateAuditResponseBody;
-import com.kard.api.resources.transactions.types.CreateFileUploadRequestBody;
 import com.kard.api.resources.transactions.types.CreateFileUploadUrlResponse;
 import com.kard.api.resources.transactions.types.FraudulentTransactionObject;
-import com.kard.api.resources.transactions.types.FraudulentTransactionRequestBody;
-import com.kard.api.resources.transactions.types.FraudulentTransactionResponse;
 import com.kard.api.resources.transactions.types.GetEarnedRewardsResponse;
-import com.kard.api.resources.transactions.types.TransactionsMultiResponse;
-import com.kard.api.resources.transactions.types.TransactionsRequestBody;
 import com.kard.api.resources.transactions.types.TransactionsResponse;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -63,7 +58,8 @@ public class AsyncRawTransactionsClient {
      * <li><code>coreTransaction</code>: For transactions from core banking systems with limited card-level data.<br/></li>
      * </ul>
      * <p><b>Required scopes:</b> <code>transaction:write</code><br/>
-     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.</p>
+     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.<br/>
+     * <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as <code>429</code> items in a <code>207</code> response, and the rest of the batch is queued. Send only those again, with the same <code>id</code>, after the <code>Retry-After</code> header. If none of the batch could be queued, the whole response is a <code>429</code> that lists each transaction. See <a href="/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches">Rate Limits</a>.</p>
      */
     public CompletableFuture<KardApiHttpResponse<TransactionsResponse>> create(
             String organizationId, TransactionsRequestBody request) {
@@ -78,7 +74,8 @@ public class AsyncRawTransactionsClient {
      * <li><code>coreTransaction</code>: For transactions from core banking systems with limited card-level data.<br/></li>
      * </ul>
      * <p><b>Required scopes:</b> <code>transaction:write</code><br/>
-     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.</p>
+     * <b>Note:</b> <code>Maximum of 500 transactions can be created per request</code>.<br/>
+     * <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as <code>429</code> items in a <code>207</code> response, and the rest of the batch is queued. Send only those again, with the same <code>id</code>, after the <code>Retry-After</code> header. If none of the batch could be queued, the whole response is a <code>429</code> that lists each transaction. See <a href="/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches">Rate Limits</a>.</p>
      */
     public CompletableFuture<KardApiHttpResponse<TransactionsResponse>> create(
             String organizationId, TransactionsRequestBody request, RequestOptions requestOptions) {
@@ -124,14 +121,8 @@ public class AsyncRawTransactionsClient {
                     }
                     try {
                         switch (response.code()) {
-                            case 207:
-                                future.completeExceptionally(new CreateIncomingTransactionsMultiStatus(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, TransactionsMultiResponse.class),
-                                        response));
-                                return;
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -142,6 +133,11 @@ public class AsyncRawTransactionsClient {
                                 return;
                             case 409:
                                 future.completeExceptionally(new ConflictError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -231,19 +227,18 @@ public class AsyncRawTransactionsClient {
                     }
                     try {
                         switch (response.code()) {
-                            case 207:
-                                future.completeExceptionally(new FraudMultiStatus(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, FraudulentTransactionResponse.class),
-                                        response));
-                                return;
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -332,14 +327,8 @@ public class AsyncRawTransactionsClient {
                     }
                     try {
                         switch (response.code()) {
-                            case 207:
-                                future.completeExceptionally(new CreateAuditMultiStatus(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, CreateAuditMultiStatusResponse.class),
-                                        response));
-                                return;
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -349,12 +338,17 @@ public class AsyncRawTransactionsClient {
                                         response));
                                 return;
                             case 404:
-                                future.completeExceptionally(new DoesNotExistError(
+                                future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
                             case 409:
                                 future.completeExceptionally(new ConflictError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -411,7 +405,8 @@ public class AsyncRawTransactionsClient {
                 .newBuilder()
                 .addPathSegments("v2/issuers")
                 .addPathSegment(organizationId)
-                .addPathSegments("transactions/uploads");
+                .addPathSegments("transactions")
+                .addPathSegments("uploads");
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
@@ -451,7 +446,7 @@ public class AsyncRawTransactionsClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -462,6 +457,11 @@ public class AsyncRawTransactionsClient {
                                 return;
                             case 403:
                                 future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -606,7 +606,7 @@ public class AsyncRawTransactionsClient {
                     try {
                         switch (response.code()) {
                             case 400:
-                                future.completeExceptionally(new InvalidRequest(
+                                future.completeExceptionally(new BadRequestError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;
@@ -616,7 +616,12 @@ public class AsyncRawTransactionsClient {
                                         response));
                                 return;
                             case 404:
-                                future.completeExceptionally(new DoesNotExistError(
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class),
                                         response));
                                 return;

@@ -6,11 +6,11 @@ package com.kard.api.resources.organizations.contentstrategies;
 import com.kard.api.core.ClientOptions;
 import com.kard.api.core.RequestOptions;
 import com.kard.api.resources.internalorganizations.types.DeleteResourceResponse;
+import com.kard.api.resources.organizations.contentstrategies.requests.CreateContentStrategyRequestBody;
 import com.kard.api.resources.organizations.contentstrategies.requests.ListContentStrategiesRequest;
+import com.kard.api.resources.organizations.contentstrategies.requests.UpdateContentStrategyRequestBody;
 import com.kard.api.resources.organizations.contentstrategies.types.ContentStrategyListResponse;
 import com.kard.api.resources.organizations.contentstrategies.types.ContentStrategyResponse;
-import com.kard.api.resources.organizations.contentstrategies.types.CreateContentStrategyRequestBody;
-import com.kard.api.resources.organizations.contentstrategies.types.UpdateContentStrategyRequestBody;
 
 public class ContentStrategiesClient {
     protected final ClientOptions clientOptions;
@@ -27,21 +27,6 @@ public class ContentStrategiesClient {
      */
     public RawContentStrategiesClient withRawResponse() {
         return this.rawClient;
-    }
-
-    /**
-     * Create a content strategy for the organization. The strategy name must be unique within the organization.
-     */
-    public ContentStrategyResponse create(String organizationId, CreateContentStrategyRequestBody request) {
-        return this.rawClient.create(organizationId, request).body();
-    }
-
-    /**
-     * Create a content strategy for the organization. The strategy name must be unique within the organization.
-     */
-    public ContentStrategyResponse create(
-            String organizationId, CreateContentStrategyRequestBody request, RequestOptions requestOptions) {
-        return this.rawClient.create(organizationId, request, requestOptions).body();
     }
 
     /**
@@ -71,6 +56,21 @@ public class ContentStrategiesClient {
     public ContentStrategyListResponse list(
             String organizationId, ListContentStrategiesRequest request, RequestOptions requestOptions) {
         return this.rawClient.list(organizationId, request, requestOptions).body();
+    }
+
+    /**
+     * Create a content strategy for the organization. The strategy name must be unique within the organization.
+     */
+    public ContentStrategyResponse create(String organizationId, CreateContentStrategyRequestBody request) {
+        return this.rawClient.create(organizationId, request).body();
+    }
+
+    /**
+     * Create a content strategy for the organization. The strategy name must be unique within the organization.
+     */
+    public ContentStrategyResponse create(
+            String organizationId, CreateContentStrategyRequestBody request, RequestOptions requestOptions) {
+        return this.rawClient.create(organizationId, request, requestOptions).body();
     }
 
     /**
