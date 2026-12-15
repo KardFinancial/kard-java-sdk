@@ -1,3 +1,8 @@
+## 32.1.0 - 2026-12-15
+### Added
+* **`LocationAttributes.getDistance()`** — new optional `Optional<Double>` field exposing the distance in miles from the provided latitude/longitude filter point to the location; populated by Get Locations By User only when both coordinates are supplied.
+* **`LocationAttributes` builder `distance(Double)` and `distance(Optional<Double>)`** — new optional builder methods on `_FinalStage` to set the distance field when constructing `LocationAttributes` instances.
+
 ## 32.0.2 - 2026-12-10
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.

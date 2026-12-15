@@ -45,6 +45,8 @@ public final class LocationAttributes {
 
     private final Optional<String> priceLevel;
 
+    private final Optional<Double> distance;
+
     private final Map<String, Object> additionalProperties;
 
     private LocationAttributes(
@@ -57,6 +59,7 @@ public final class LocationAttributes {
             Optional<CuisineOption> cuisine,
             Optional<LocationRating> rating,
             Optional<String> priceLevel,
+            Optional<Double> distance,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.address = address;
@@ -67,6 +70,7 @@ public final class LocationAttributes {
         this.cuisine = cuisine;
         this.rating = rating;
         this.priceLevel = priceLevel;
+        this.distance = distance;
         this.additionalProperties = additionalProperties;
     }
 
@@ -136,6 +140,14 @@ public final class LocationAttributes {
         return priceLevel;
     }
 
+    /**
+     * @return Distance in miles from the point given by <code>filter[latitude]</code>/<code>filter[longitude]</code> to this location. Returned by Get Locations By User only when both are provided; omitted otherwise.
+     */
+    @JsonProperty("distance")
+    public Optional<Double> getDistance() {
+        return distance;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("cuisine")
     private Optional<CuisineOption> _getCuisine() {
@@ -174,7 +186,8 @@ public final class LocationAttributes {
                 && partnerIds.equals(other.partnerIds)
                 && cuisine.equals(other.cuisine)
                 && rating.equals(other.rating)
-                && priceLevel.equals(other.priceLevel);
+                && priceLevel.equals(other.priceLevel)
+                && distance.equals(other.distance);
     }
 
     @java.lang.Override
@@ -188,7 +201,8 @@ public final class LocationAttributes {
                 this.partnerIds,
                 this.cuisine,
                 this.rating,
-                this.priceLevel);
+                this.priceLevel,
+                this.distance);
     }
 
     @java.lang.Override
@@ -264,6 +278,13 @@ public final class LocationAttributes {
         _FinalStage priceLevel(String priceLevel);
 
         _FinalStage priceLevel(Nullable<String> priceLevel);
+
+        /**
+         * <p>Distance in miles from the point given by <code>filter[latitude]</code>/<code>filter[longitude]</code> to this location. Returned by Get Locations By User only when both are provided; omitted otherwise.</p>
+         */
+        _FinalStage distance(Optional<Double> distance);
+
+        _FinalStage distance(Double distance);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -278,6 +299,8 @@ public final class LocationAttributes {
         private String phone;
 
         private OperationHours operationHours;
+
+        private Optional<Double> distance = Optional.empty();
 
         private Optional<String> priceLevel = Optional.empty();
 
@@ -303,6 +326,7 @@ public final class LocationAttributes {
             cuisine(other.getCuisine());
             rating(other.getRating());
             priceLevel(other.getPriceLevel());
+            distance(other.getDistance());
             return this;
         }
 
@@ -338,6 +362,26 @@ public final class LocationAttributes {
         @JsonSetter("operationHours")
         public _FinalStage operationHours(@NotNull OperationHours operationHours) {
             this.operationHours = Objects.requireNonNull(operationHours, "operationHours must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Distance in miles from the point given by <code>filter[latitude]</code>/<code>filter[longitude]</code> to this location. Returned by Get Locations By User only when both are provided; omitted otherwise.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage distance(Double distance) {
+            this.distance = Optional.ofNullable(distance);
+            return this;
+        }
+
+        /**
+         * <p>Distance in miles from the point given by <code>filter[latitude]</code>/<code>filter[longitude]</code> to this location. Returned by Get Locations By User only when both are provided; omitted otherwise.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "distance", nulls = Nulls.SKIP)
+        public _FinalStage distance(Optional<Double> distance) {
+            this.distance = distance;
             return this;
         }
 
@@ -496,6 +540,7 @@ public final class LocationAttributes {
                     cuisine,
                     rating,
                     priceLevel,
+                    distance,
                     additionalProperties);
         }
 

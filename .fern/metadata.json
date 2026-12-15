@@ -1,10 +1,10 @@
 {
-  "cliVersion": "5.246.0",
+  "cliVersion": "5.250.0",
   "generatorName": "fernapi/fern-java-sdk",
   "generatorVersion": "4.1.4",
   "generatorConfig": {
     "publish-to": "central"
   },
-  "originGitCommit": "014bae372a0e35677a700ad97fe76fbd718907d7",
-  "sdkVersion": "32.0.2"
+  "originGitCommit": "362668747dfbc53a2627d33077c55b587a2b95de",
+  "sdkVersion": "32.1.0"
 }
