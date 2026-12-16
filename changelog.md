@@ -1,3 +1,10 @@
+## 34.0.0 - 2026-12-16
+### Breaking Changes
+* **`FileType.Visitor<T>`** — new required method `visitPayableStatementFile()` added to the interface; all existing implementations must add this method to compile successfully.
+### Added
+* **`FileType.PAYABLE_STATEMENT_FILE`** — new file type constant representing the `payableStatementFile` file type, with full visitor dispatch and deserialization support.
+* **`FileMetadataAttribute.getFileName()` and `getPeriodStart()`** — documentation updated to reflect that these fields now also apply to `payableStatementFile` in addition to `payoutReconciliationFile`.
+
 ## 33.0.0 - 2026-12-16
 ### Breaking Changes
 * **`UserTransferUpdateAttributes.getFromOrganizationId()`** — removed; replaced by `getOriginatingIssuerId()`. Update all call sites to use the new getter name.
