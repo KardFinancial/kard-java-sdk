@@ -24,9 +24,9 @@ import org.jetbrains.annotations.NotNull;
 public final class UserTransferUpdateAttributes {
     private final UserTransferUpdateStatus status;
 
-    private final String fromOrganizationId;
+    private final String originatingIssuerId;
 
-    private final String toOrganizationId;
+    private final String destinationIssuerId;
 
     private final OffsetDateTime completedAt;
 
@@ -36,14 +36,14 @@ public final class UserTransferUpdateAttributes {
 
     private UserTransferUpdateAttributes(
             UserTransferUpdateStatus status,
-            String fromOrganizationId,
-            String toOrganizationId,
+            String originatingIssuerId,
+            String destinationIssuerId,
             OffsetDateTime completedAt,
             Optional<String> failureReason,
             Map<String, Object> additionalProperties) {
         this.status = status;
-        this.fromOrganizationId = fromOrganizationId;
-        this.toOrganizationId = toOrganizationId;
+        this.originatingIssuerId = originatingIssuerId;
+        this.destinationIssuerId = destinationIssuerId;
         this.completedAt = completedAt;
         this.failureReason = failureReason;
         this.additionalProperties = additionalProperties;
@@ -60,17 +60,17 @@ public final class UserTransferUpdateAttributes {
     /**
      * @return Child organization the user moved from
      */
-    @JsonProperty("fromOrganizationId")
-    public String getFromOrganizationId() {
-        return fromOrganizationId;
+    @JsonProperty("originatingIssuerId")
+    public String getOriginatingIssuerId() {
+        return originatingIssuerId;
     }
 
     /**
      * @return Child organization the user moved to
      */
-    @JsonProperty("toOrganizationId")
-    public String getToOrganizationId() {
-        return toOrganizationId;
+    @JsonProperty("destinationIssuerId")
+    public String getDestinationIssuerId() {
+        return destinationIssuerId;
     }
 
     /**
@@ -102,8 +102,8 @@ public final class UserTransferUpdateAttributes {
 
     private boolean equalTo(UserTransferUpdateAttributes other) {
         return status.equals(other.status)
-                && fromOrganizationId.equals(other.fromOrganizationId)
-                && toOrganizationId.equals(other.toOrganizationId)
+                && originatingIssuerId.equals(other.originatingIssuerId)
+                && destinationIssuerId.equals(other.destinationIssuerId)
                 && completedAt.equals(other.completedAt)
                 && failureReason.equals(other.failureReason);
     }
@@ -111,7 +111,7 @@ public final class UserTransferUpdateAttributes {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.status, this.fromOrganizationId, this.toOrganizationId, this.completedAt, this.failureReason);
+                this.status, this.originatingIssuerId, this.destinationIssuerId, this.completedAt, this.failureReason);
     }
 
     @java.lang.Override
@@ -127,23 +127,23 @@ public final class UserTransferUpdateAttributes {
         /**
          * <p>The final status of the transfer</p>
          */
-        FromOrganizationIdStage status(@NotNull UserTransferUpdateStatus status);
+        OriginatingIssuerIdStage status(@NotNull UserTransferUpdateStatus status);
 
         Builder from(UserTransferUpdateAttributes other);
     }
 
-    public interface FromOrganizationIdStage {
+    public interface OriginatingIssuerIdStage {
         /**
          * <p>Child organization the user moved from</p>
          */
-        ToOrganizationIdStage fromOrganizationId(@NotNull String fromOrganizationId);
+        DestinationIssuerIdStage originatingIssuerId(@NotNull String originatingIssuerId);
     }
 
-    public interface ToOrganizationIdStage {
+    public interface DestinationIssuerIdStage {
         /**
          * <p>Child organization the user moved to</p>
          */
-        CompletedAtStage toOrganizationId(@NotNull String toOrganizationId);
+        CompletedAtStage destinationIssuerId(@NotNull String destinationIssuerId);
     }
 
     public interface CompletedAtStage {
@@ -170,12 +170,12 @@ public final class UserTransferUpdateAttributes {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder
-            implements StatusStage, FromOrganizationIdStage, ToOrganizationIdStage, CompletedAtStage, _FinalStage {
+            implements StatusStage, OriginatingIssuerIdStage, DestinationIssuerIdStage, CompletedAtStage, _FinalStage {
         private UserTransferUpdateStatus status;
 
-        private String fromOrganizationId;
+        private String originatingIssuerId;
 
-        private String toOrganizationId;
+        private String destinationIssuerId;
 
         private OffsetDateTime completedAt;
 
@@ -189,8 +189,8 @@ public final class UserTransferUpdateAttributes {
         @java.lang.Override
         public Builder from(UserTransferUpdateAttributes other) {
             status(other.getStatus());
-            fromOrganizationId(other.getFromOrganizationId());
-            toOrganizationId(other.getToOrganizationId());
+            originatingIssuerId(other.getOriginatingIssuerId());
+            destinationIssuerId(other.getDestinationIssuerId());
             completedAt(other.getCompletedAt());
             failureReason(other.getFailureReason());
             return this;
@@ -203,7 +203,7 @@ public final class UserTransferUpdateAttributes {
          */
         @java.lang.Override
         @JsonSetter("status")
-        public FromOrganizationIdStage status(@NotNull UserTransferUpdateStatus status) {
+        public OriginatingIssuerIdStage status(@NotNull UserTransferUpdateStatus status) {
             this.status = Objects.requireNonNull(status, "status must not be null");
             return this;
         }
@@ -214,9 +214,10 @@ public final class UserTransferUpdateAttributes {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        @JsonSetter("fromOrganizationId")
-        public ToOrganizationIdStage fromOrganizationId(@NotNull String fromOrganizationId) {
-            this.fromOrganizationId = Objects.requireNonNull(fromOrganizationId, "fromOrganizationId must not be null");
+        @JsonSetter("originatingIssuerId")
+        public DestinationIssuerIdStage originatingIssuerId(@NotNull String originatingIssuerId) {
+            this.originatingIssuerId =
+                    Objects.requireNonNull(originatingIssuerId, "originatingIssuerId must not be null");
             return this;
         }
 
@@ -226,9 +227,10 @@ public final class UserTransferUpdateAttributes {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        @JsonSetter("toOrganizationId")
-        public CompletedAtStage toOrganizationId(@NotNull String toOrganizationId) {
-            this.toOrganizationId = Objects.requireNonNull(toOrganizationId, "toOrganizationId must not be null");
+        @JsonSetter("destinationIssuerId")
+        public CompletedAtStage destinationIssuerId(@NotNull String destinationIssuerId) {
+            this.destinationIssuerId =
+                    Objects.requireNonNull(destinationIssuerId, "destinationIssuerId must not be null");
             return this;
         }
 
@@ -267,7 +269,7 @@ public final class UserTransferUpdateAttributes {
         @java.lang.Override
         public UserTransferUpdateAttributes build() {
             return new UserTransferUpdateAttributes(
-                    status, fromOrganizationId, toOrganizationId, completedAt, failureReason, additionalProperties);
+                    status, originatingIssuerId, destinationIssuerId, completedAt, failureReason, additionalProperties);
         }
 
         @java.lang.Override

@@ -1,3 +1,10 @@
+## 33.0.0 - 2026-12-16
+### Breaking Changes
+* **`UserTransferUpdateAttributes.getFromOrganizationId()`** — removed; replaced by `getOriginatingIssuerId()`. Update all call sites to use the new getter name.
+* **`UserTransferUpdateAttributes.getToOrganizationId()`** — removed; replaced by `getDestinationIssuerId()`. Update all call sites to use the new getter name.
+* **`FromOrganizationIdStage`** builder interface — removed; replaced by `OriginatingIssuerIdStage`. Update any references to this interface and its `fromOrganizationId()` builder method to `originatingIssuerId()`.
+* **`ToOrganizationIdStage`** builder interface — removed; replaced by `DestinationIssuerIdStage`. Update any references to this interface and its `toOrganizationId()` builder method to `destinationIssuerId()`.
+
 ## 32.1.0 - 2026-12-15
 ### Added
 * **`LocationAttributes.getDistance()`** — new optional `Optional<Double>` field exposing the distance in miles from the provided latitude/longitude filter point to the location; populated by Get Locations By User only when both coordinates are supplied.
