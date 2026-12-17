@@ -34,12 +34,20 @@ public final class TransactionIncludedResource {
         return new TransactionIncludedResource(new OfferValue(value));
     }
 
+    public static TransactionIncludedResource category(TransactionCategoryResource value) {
+        return new TransactionIncludedResource(new CategoryValue(value));
+    }
+
     public boolean isMerchant() {
         return value instanceof MerchantValue;
     }
 
     public boolean isOffer() {
         return value instanceof OfferValue;
+    }
+
+    public boolean isCategory() {
+        return value instanceof CategoryValue;
     }
 
     public boolean _isUnknown() {
@@ -56,6 +64,13 @@ public final class TransactionIncludedResource {
     public Optional<TransactionOfferResource> getOffer() {
         if (isOffer()) {
             return Optional.of(((OfferValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<TransactionCategoryResource> getCategory() {
+        if (isCategory()) {
+            return Optional.of(((CategoryValue) value).value);
         }
         return Optional.empty();
     }
@@ -94,11 +109,17 @@ public final class TransactionIncludedResource {
 
         T visitOffer(TransactionOfferResource offer);
 
+        T visitCategory(TransactionCategoryResource category);
+
         T _visitUnknown(Object unknownType);
     }
 
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", visible = true, defaultImpl = _UnknownValue.class)
-    @JsonSubTypes({@JsonSubTypes.Type(MerchantValue.class), @JsonSubTypes.Type(OfferValue.class)})
+    @JsonSubTypes({
+        @JsonSubTypes.Type(MerchantValue.class),
+        @JsonSubTypes.Type(OfferValue.class),
+        @JsonSubTypes.Type(CategoryValue.class)
+    })
     @JsonIgnoreProperties(ignoreUnknown = true)
     private interface Value {
         <T> T visit(Visitor<T> visitor);
@@ -170,6 +191,46 @@ public final class TransactionIncludedResource {
         }
 
         private boolean equalTo(OfferValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "TransactionIncludedResource{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("category")
+    @JsonIgnoreProperties("type")
+    private static final class CategoryValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private TransactionCategoryResource value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private CategoryValue() {}
+
+        private CategoryValue(TransactionCategoryResource value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitCategory(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof CategoryValue && equalTo((CategoryValue) other);
+        }
+
+        private boolean equalTo(CategoryValue other) {
             return value.equals(other.value);
         }
 

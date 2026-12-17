@@ -1,3 +1,13 @@
+## 35.0.0 - 2026-12-17
+### Breaking Changes
+* **`TransactionIncludedResource.Visitor<T>`** — new required method `visitCategory(TransactionCategoryResource category)` was added to the interface; all existing implementations must implement this method to compile successfully.
+### Added
+* **`TransactionCategoryResource`** and **`TransactionCategoryAttributes`** — new model classes representing a transaction category with an `id` and a `CategoryOption` `name` field.
+* **`TransactionIncludedResource`** — new `category()` factory, `isCategory()` predicate, and `getCategory()` accessor added to support deserializing category resources from the `included` array.
+* **`TransactionOfferRelationships`** — new model class exposing a required `category` field of type `RelationshipMultiple`, with a staged builder for construction.
+* **`TransactionOfferResource`** — new optional `relationships` field linking an offer to its category, populated when `offer.category` is requested via the `include` parameter.
+* **`TransactionOfferAttributes`** — ten new optional fields (`name`, `terms`, `maxRedemptions`, `startDate`, `expirationDate`, `isTargeted`, `minTransactionAmount`, `maxTransactionAmount`, `minRewardAmount`, `maxRewardAmount`) with corresponding builder methods.
+
 ## 34.1.0 - 2026-12-17
 ### Added
 * **`GetOffersByUserRequest.getFilterCanRedeem()`** — new optional filter that returns offers a user can redeem, including those not requiring attribution; set via `filterCanRedeem(Boolean)` or `filterCanRedeem(Optional<Boolean>)` on the builder.

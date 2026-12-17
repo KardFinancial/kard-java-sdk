@@ -5,6 +5,6 @@
   "generatorConfig": {
     "publish-to": "central"
   },
-  "originGitCommit": "403b4c2df8df49b70aaaa0c26f59a174c8a1b745",
-  "sdkVersion": "34.1.0"
+  "originGitCommit": "23e5560093032e98380ee03e34b7fa5f764ec132",
+  "sdkVersion": "35.0.0"
 }

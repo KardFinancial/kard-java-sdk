@@ -12,30 +12,155 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.kard.api.core.ObjectMappers;
+import com.kard.api.resources.users.rewards.types.Amount;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = TransactionOfferAttributes.Builder.class)
 public final class TransactionOfferAttributes {
     private final List<String> purchaseChannel;
 
+    private final Optional<String> name;
+
+    private final Optional<String> terms;
+
+    private final Optional<Integer> maxRedemptions;
+
+    private final Optional<OffsetDateTime> startDate;
+
+    private final Optional<OffsetDateTime> expirationDate;
+
+    private final Optional<Boolean> isTargeted;
+
+    private final Optional<Amount> minTransactionAmount;
+
+    private final Optional<Amount> maxTransactionAmount;
+
+    private final Optional<Amount> minRewardAmount;
+
+    private final Optional<Amount> maxRewardAmount;
+
     private final Map<String, Object> additionalProperties;
 
-    private TransactionOfferAttributes(List<String> purchaseChannel, Map<String, Object> additionalProperties) {
+    private TransactionOfferAttributes(
+            List<String> purchaseChannel,
+            Optional<String> name,
+            Optional<String> terms,
+            Optional<Integer> maxRedemptions,
+            Optional<OffsetDateTime> startDate,
+            Optional<OffsetDateTime> expirationDate,
+            Optional<Boolean> isTargeted,
+            Optional<Amount> minTransactionAmount,
+            Optional<Amount> maxTransactionAmount,
+            Optional<Amount> minRewardAmount,
+            Optional<Amount> maxRewardAmount,
+            Map<String, Object> additionalProperties) {
         this.purchaseChannel = purchaseChannel;
+        this.name = name;
+        this.terms = terms;
+        this.maxRedemptions = maxRedemptions;
+        this.startDate = startDate;
+        this.expirationDate = expirationDate;
+        this.isTargeted = isTargeted;
+        this.minTransactionAmount = minTransactionAmount;
+        this.maxTransactionAmount = maxTransactionAmount;
+        this.minRewardAmount = minRewardAmount;
+        this.maxRewardAmount = maxRewardAmount;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return Purchase channels
+     * @return The purchase channel the reward was earned through, as recorded on the match.
      */
     @JsonProperty("purchaseChannel")
     public List<String> getPurchaseChannel() {
         return purchaseChannel;
+    }
+
+    /**
+     * @return Name of offer
+     */
+    @JsonProperty("name")
+    public Optional<String> getName() {
+        return name;
+    }
+
+    /**
+     * @return Terms and conditions on offer
+     */
+    @JsonProperty("terms")
+    public Optional<String> getTerms() {
+        return terms;
+    }
+
+    /**
+     * @return Maximum times cardholder can redeem offer, if applicable
+     */
+    @JsonProperty("maxRedemptions")
+    public Optional<Integer> getMaxRedemptions() {
+        return maxRedemptions;
+    }
+
+    /**
+     * @return Beginning date of offer (UTC)
+     */
+    @JsonProperty("startDate")
+    public Optional<OffsetDateTime> getStartDate() {
+        return startDate;
+    }
+
+    /**
+     * @return Expiration date of offer if applicable (UTC)
+     */
+    @JsonProperty("expirationDate")
+    public Optional<OffsetDateTime> getExpirationDate() {
+        return expirationDate;
+    }
+
+    /**
+     * @return Whether the offer is targeted to segments of cardholders
+     */
+    @JsonProperty("isTargeted")
+    public Optional<Boolean> getIsTargeted() {
+        return isTargeted;
+    }
+
+    /**
+     * @return Minimum Transaction Amount required to redeem offer, if available on offer
+     */
+    @JsonProperty("minTransactionAmount")
+    public Optional<Amount> getMinTransactionAmount() {
+        return minTransactionAmount;
+    }
+
+    /**
+     * @return Maximum Transaction Amount allowed to redeem offer, if available on offer
+     */
+    @JsonProperty("maxTransactionAmount")
+    public Optional<Amount> getMaxTransactionAmount() {
+        return maxTransactionAmount;
+    }
+
+    /**
+     * @return Minimum Reward Amount, if available on offer
+     */
+    @JsonProperty("minRewardAmount")
+    public Optional<Amount> getMinRewardAmount() {
+        return minRewardAmount;
+    }
+
+    /**
+     * @return Maximum Reward Amount, if available on offer
+     */
+    @JsonProperty("maxRewardAmount")
+    public Optional<Amount> getMaxRewardAmount() {
+        return maxRewardAmount;
     }
 
     @java.lang.Override
@@ -50,12 +175,33 @@ public final class TransactionOfferAttributes {
     }
 
     private boolean equalTo(TransactionOfferAttributes other) {
-        return purchaseChannel.equals(other.purchaseChannel);
+        return purchaseChannel.equals(other.purchaseChannel)
+                && name.equals(other.name)
+                && terms.equals(other.terms)
+                && maxRedemptions.equals(other.maxRedemptions)
+                && startDate.equals(other.startDate)
+                && expirationDate.equals(other.expirationDate)
+                && isTargeted.equals(other.isTargeted)
+                && minTransactionAmount.equals(other.minTransactionAmount)
+                && maxTransactionAmount.equals(other.maxTransactionAmount)
+                && minRewardAmount.equals(other.minRewardAmount)
+                && maxRewardAmount.equals(other.maxRewardAmount);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.purchaseChannel);
+        return Objects.hash(
+                this.purchaseChannel,
+                this.name,
+                this.terms,
+                this.maxRedemptions,
+                this.startDate,
+                this.expirationDate,
+                this.isTargeted,
+                this.minTransactionAmount,
+                this.maxTransactionAmount,
+                this.minRewardAmount,
+                this.maxRewardAmount);
     }
 
     @java.lang.Override
@@ -71,6 +217,26 @@ public final class TransactionOfferAttributes {
     public static final class Builder {
         private List<String> purchaseChannel = new ArrayList<>();
 
+        private Optional<String> name = Optional.empty();
+
+        private Optional<String> terms = Optional.empty();
+
+        private Optional<Integer> maxRedemptions = Optional.empty();
+
+        private Optional<OffsetDateTime> startDate = Optional.empty();
+
+        private Optional<OffsetDateTime> expirationDate = Optional.empty();
+
+        private Optional<Boolean> isTargeted = Optional.empty();
+
+        private Optional<Amount> minTransactionAmount = Optional.empty();
+
+        private Optional<Amount> maxTransactionAmount = Optional.empty();
+
+        private Optional<Amount> minRewardAmount = Optional.empty();
+
+        private Optional<Amount> maxRewardAmount = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -78,11 +244,21 @@ public final class TransactionOfferAttributes {
 
         public Builder from(TransactionOfferAttributes other) {
             purchaseChannel(other.getPurchaseChannel());
+            name(other.getName());
+            terms(other.getTerms());
+            maxRedemptions(other.getMaxRedemptions());
+            startDate(other.getStartDate());
+            expirationDate(other.getExpirationDate());
+            isTargeted(other.getIsTargeted());
+            minTransactionAmount(other.getMinTransactionAmount());
+            maxTransactionAmount(other.getMaxTransactionAmount());
+            minRewardAmount(other.getMinRewardAmount());
+            maxRewardAmount(other.getMaxRewardAmount());
             return this;
         }
 
         /**
-         * <p>Purchase channels</p>
+         * <p>The purchase channel the reward was earned through, as recorded on the match.</p>
          */
         @JsonSetter(value = "purchaseChannel", nulls = Nulls.SKIP)
         public Builder purchaseChannel(List<String> purchaseChannel) {
@@ -105,8 +281,160 @@ public final class TransactionOfferAttributes {
             return this;
         }
 
+        /**
+         * <p>Name of offer</p>
+         */
+        @JsonSetter(value = "name", nulls = Nulls.SKIP)
+        public Builder name(Optional<String> name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = Optional.ofNullable(name);
+            return this;
+        }
+
+        /**
+         * <p>Terms and conditions on offer</p>
+         */
+        @JsonSetter(value = "terms", nulls = Nulls.SKIP)
+        public Builder terms(Optional<String> terms) {
+            this.terms = terms;
+            return this;
+        }
+
+        public Builder terms(String terms) {
+            this.terms = Optional.ofNullable(terms);
+            return this;
+        }
+
+        /**
+         * <p>Maximum times cardholder can redeem offer, if applicable</p>
+         */
+        @JsonSetter(value = "maxRedemptions", nulls = Nulls.SKIP)
+        public Builder maxRedemptions(Optional<Integer> maxRedemptions) {
+            this.maxRedemptions = maxRedemptions;
+            return this;
+        }
+
+        public Builder maxRedemptions(Integer maxRedemptions) {
+            this.maxRedemptions = Optional.ofNullable(maxRedemptions);
+            return this;
+        }
+
+        /**
+         * <p>Beginning date of offer (UTC)</p>
+         */
+        @JsonSetter(value = "startDate", nulls = Nulls.SKIP)
+        public Builder startDate(Optional<OffsetDateTime> startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        public Builder startDate(OffsetDateTime startDate) {
+            this.startDate = Optional.ofNullable(startDate);
+            return this;
+        }
+
+        /**
+         * <p>Expiration date of offer if applicable (UTC)</p>
+         */
+        @JsonSetter(value = "expirationDate", nulls = Nulls.SKIP)
+        public Builder expirationDate(Optional<OffsetDateTime> expirationDate) {
+            this.expirationDate = expirationDate;
+            return this;
+        }
+
+        public Builder expirationDate(OffsetDateTime expirationDate) {
+            this.expirationDate = Optional.ofNullable(expirationDate);
+            return this;
+        }
+
+        /**
+         * <p>Whether the offer is targeted to segments of cardholders</p>
+         */
+        @JsonSetter(value = "isTargeted", nulls = Nulls.SKIP)
+        public Builder isTargeted(Optional<Boolean> isTargeted) {
+            this.isTargeted = isTargeted;
+            return this;
+        }
+
+        public Builder isTargeted(Boolean isTargeted) {
+            this.isTargeted = Optional.ofNullable(isTargeted);
+            return this;
+        }
+
+        /**
+         * <p>Minimum Transaction Amount required to redeem offer, if available on offer</p>
+         */
+        @JsonSetter(value = "minTransactionAmount", nulls = Nulls.SKIP)
+        public Builder minTransactionAmount(Optional<Amount> minTransactionAmount) {
+            this.minTransactionAmount = minTransactionAmount;
+            return this;
+        }
+
+        public Builder minTransactionAmount(Amount minTransactionAmount) {
+            this.minTransactionAmount = Optional.ofNullable(minTransactionAmount);
+            return this;
+        }
+
+        /**
+         * <p>Maximum Transaction Amount allowed to redeem offer, if available on offer</p>
+         */
+        @JsonSetter(value = "maxTransactionAmount", nulls = Nulls.SKIP)
+        public Builder maxTransactionAmount(Optional<Amount> maxTransactionAmount) {
+            this.maxTransactionAmount = maxTransactionAmount;
+            return this;
+        }
+
+        public Builder maxTransactionAmount(Amount maxTransactionAmount) {
+            this.maxTransactionAmount = Optional.ofNullable(maxTransactionAmount);
+            return this;
+        }
+
+        /**
+         * <p>Minimum Reward Amount, if available on offer</p>
+         */
+        @JsonSetter(value = "minRewardAmount", nulls = Nulls.SKIP)
+        public Builder minRewardAmount(Optional<Amount> minRewardAmount) {
+            this.minRewardAmount = minRewardAmount;
+            return this;
+        }
+
+        public Builder minRewardAmount(Amount minRewardAmount) {
+            this.minRewardAmount = Optional.ofNullable(minRewardAmount);
+            return this;
+        }
+
+        /**
+         * <p>Maximum Reward Amount, if available on offer</p>
+         */
+        @JsonSetter(value = "maxRewardAmount", nulls = Nulls.SKIP)
+        public Builder maxRewardAmount(Optional<Amount> maxRewardAmount) {
+            this.maxRewardAmount = maxRewardAmount;
+            return this;
+        }
+
+        public Builder maxRewardAmount(Amount maxRewardAmount) {
+            this.maxRewardAmount = Optional.ofNullable(maxRewardAmount);
+            return this;
+        }
+
         public TransactionOfferAttributes build() {
-            return new TransactionOfferAttributes(purchaseChannel, additionalProperties);
+            return new TransactionOfferAttributes(
+                    purchaseChannel,
+                    name,
+                    terms,
+                    maxRedemptions,
+                    startDate,
+                    expirationDate,
+                    isTargeted,
+                    minTransactionAmount,
+                    maxTransactionAmount,
+                    minRewardAmount,
+                    maxRewardAmount,
+                    additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

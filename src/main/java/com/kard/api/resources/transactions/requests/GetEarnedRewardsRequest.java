@@ -106,7 +106,7 @@ public final class GetEarnedRewardsRequest {
     }
 
     /**
-     * @return Comma-separated list of related resources to include in the response. Supported values are <code>merchant</code> and <code>offer</code>.
+     * @return Comma-separated list of related resources to include in the response. Supported values are <code>merchant</code>, <code>offer</code> and <code>offer.category</code>. <code>offer.category</code> is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under <code>relationships</code>.
      */
     @JsonIgnore
     public Optional<String> getInclude() {
@@ -272,7 +272,7 @@ public final class GetEarnedRewardsRequest {
         }
 
         /**
-         * <p>Comma-separated list of related resources to include in the response. Supported values are <code>merchant</code> and <code>offer</code>.</p>
+         * <p>Comma-separated list of related resources to include in the response. Supported values are <code>merchant</code>, <code>offer</code> and <code>offer.category</code>. <code>offer.category</code> is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under <code>relationships</code>.</p>
          */
         @JsonSetter(value = "include", nulls = Nulls.SKIP)
         public Builder include(Optional<String> include) {

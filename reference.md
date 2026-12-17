@@ -726,7 +726,7 @@ client.transactions().getEarnedRewards(
         .builder()
         .pageSize(10)
         .filterStatus(RewardedTransactionStatus.APPROVED)
-        .include("merchant,offer")
+        .include("merchant,offer.category")
         .build()
 );
 ```
@@ -807,7 +807,7 @@ client.transactions().getEarnedRewards(
 <dl>
 <dd>
 
-**include:** `Optional<String>` — Comma-separated list of related resources to include in the response. Supported values are `merchant` and `offer`.
+**include:** `Optional<String>` — Comma-separated list of related resources to include in the response. Supported values are `merchant`, `offer` and `offer.category`. `offer.category` is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under `relationships`.
     
 </dd>
 </dl>

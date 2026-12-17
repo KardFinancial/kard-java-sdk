@@ -9,11 +9,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.kard.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -23,12 +25,18 @@ public final class TransactionOfferResource {
 
     private final TransactionOfferAttributes attributes;
 
+    private final Optional<TransactionOfferRelationships> relationships;
+
     private final Map<String, Object> additionalProperties;
 
     private TransactionOfferResource(
-            String id, TransactionOfferAttributes attributes, Map<String, Object> additionalProperties) {
+            String id,
+            TransactionOfferAttributes attributes,
+            Optional<TransactionOfferRelationships> relationships,
+            Map<String, Object> additionalProperties) {
         this.id = id;
         this.attributes = attributes;
+        this.relationships = relationships;
         this.additionalProperties = additionalProperties;
     }
 
@@ -48,6 +56,14 @@ public final class TransactionOfferResource {
         return attributes;
     }
 
+    /**
+     * @return The offer's category. Only present when <code>offer.category</code> is included and the offer has one.
+     */
+    @JsonProperty("relationships")
+    public Optional<TransactionOfferRelationships> getRelationships() {
+        return relationships;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -60,12 +76,12 @@ public final class TransactionOfferResource {
     }
 
     private boolean equalTo(TransactionOfferResource other) {
-        return id.equals(other.id) && attributes.equals(other.attributes);
+        return id.equals(other.id) && attributes.equals(other.attributes) && relationships.equals(other.relationships);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.id, this.attributes);
+        return Objects.hash(this.id, this.attributes, this.relationships);
     }
 
     @java.lang.Override
@@ -99,6 +115,13 @@ public final class TransactionOfferResource {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>The offer's category. Only present when <code>offer.category</code> is included and the offer has one.</p>
+         */
+        _FinalStage relationships(Optional<TransactionOfferRelationships> relationships);
+
+        _FinalStage relationships(TransactionOfferRelationships relationships);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -106,6 +129,8 @@ public final class TransactionOfferResource {
         private String id;
 
         private TransactionOfferAttributes attributes;
+
+        private Optional<TransactionOfferRelationships> relationships = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -116,6 +141,7 @@ public final class TransactionOfferResource {
         public Builder from(TransactionOfferResource other) {
             id(other.getId());
             attributes(other.getAttributes());
+            relationships(other.getRelationships());
             return this;
         }
 
@@ -143,9 +169,29 @@ public final class TransactionOfferResource {
             return this;
         }
 
+        /**
+         * <p>The offer's category. Only present when <code>offer.category</code> is included and the offer has one.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage relationships(TransactionOfferRelationships relationships) {
+            this.relationships = Optional.ofNullable(relationships);
+            return this;
+        }
+
+        /**
+         * <p>The offer's category. Only present when <code>offer.category</code> is included and the offer has one.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "relationships", nulls = Nulls.SKIP)
+        public _FinalStage relationships(Optional<TransactionOfferRelationships> relationships) {
+            this.relationships = relationships;
+            return this;
+        }
+
         @java.lang.Override
         public TransactionOfferResource build() {
-            return new TransactionOfferResource(id, attributes, additionalProperties);
+            return new TransactionOfferResource(id, attributes, relationships, additionalProperties);
         }
 
         @java.lang.Override
