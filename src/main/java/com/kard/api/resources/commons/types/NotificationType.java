@@ -15,9 +15,6 @@ public final class NotificationType {
     public static final NotificationType EARNED_REWARD_REJECTED =
             new NotificationType(Value.EARNED_REWARD_REJECTED, "earnedRewardRejected");
 
-    public static final NotificationType USER_TRANSFER_UPDATE =
-            new NotificationType(Value.USER_TRANSFER_UPDATE, "userTransferUpdate");
-
     public static final NotificationType EARNED_REWARD_APPROVED =
             new NotificationType(Value.EARNED_REWARD_APPROVED, "earnedRewardApproved");
 
@@ -74,8 +71,6 @@ public final class NotificationType {
                 return visitor.visitEarnedRewardSettled();
             case EARNED_REWARD_REJECTED:
                 return visitor.visitEarnedRewardRejected();
-            case USER_TRANSFER_UPDATE:
-                return visitor.visitUserTransferUpdate();
             case EARNED_REWARD_APPROVED:
                 return visitor.visitEarnedRewardApproved();
             case EMAIL_NOTIFICATION_PLACEMENT_FILE:
@@ -103,8 +98,6 @@ public final class NotificationType {
                 return EARNED_REWARD_SETTLED;
             case "earnedRewardRejected":
                 return EARNED_REWARD_REJECTED;
-            case "userTransferUpdate":
-                return USER_TRANSFER_UPDATE;
             case "earnedRewardApproved":
                 return EARNED_REWARD_APPROVED;
             case "emailNotificationPlacementFile":
@@ -141,8 +134,6 @@ public final class NotificationType {
 
         ATTRIBUTION_EVENTS_FILE,
 
-        USER_TRANSFER_UPDATE,
-
         UNKNOWN
     }
 
@@ -164,8 +155,6 @@ public final class NotificationType {
         T visitPayoutReconciliationFile();
 
         T visitAttributionEventsFile();
-
-        T visitUserTransferUpdate();
 
         T visitUnknown(String unknownType);
     }

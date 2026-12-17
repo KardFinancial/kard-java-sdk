@@ -62,10 +62,6 @@ public final class NotificationDataUnion {
         return new NotificationDataUnion(new AttributionEventsFileValue(value));
     }
 
-    public static NotificationDataUnion userTransferUpdate(UserTransferUpdateData value) {
-        return new NotificationDataUnion(new UserTransferUpdateValue(value));
-    }
-
     public boolean isEarnedRewardApproved() {
         return value instanceof EarnedRewardApprovedValue;
     }
@@ -100,10 +96,6 @@ public final class NotificationDataUnion {
 
     public boolean isAttributionEventsFile() {
         return value instanceof AttributionEventsFileValue;
-    }
-
-    public boolean isUserTransferUpdate() {
-        return value instanceof UserTransferUpdateValue;
     }
 
     public boolean _isUnknown() {
@@ -173,13 +165,6 @@ public final class NotificationDataUnion {
         return Optional.empty();
     }
 
-    public Optional<UserTransferUpdateData> getUserTransferUpdate() {
-        if (isUserTransferUpdate()) {
-            return Optional.of(((UserTransferUpdateValue) value).value);
-        }
-        return Optional.empty();
-    }
-
     public Optional<Object> _getUnknown() {
         if (_isUnknown()) {
             return Optional.of(((_UnknownValue) value).value);
@@ -227,8 +212,6 @@ public final class NotificationDataUnion {
 
         T visitAttributionEventsFile(AttributionEventsFileData attributionEventsFile);
 
-        T visitUserTransferUpdate(UserTransferUpdateData userTransferUpdate);
-
         T _visitUnknown(Object unknownType);
     }
 
@@ -242,8 +225,7 @@ public final class NotificationDataUnion {
         @JsonSubTypes.Type(PushNotificationPlacementFileValue.class),
         @JsonSubTypes.Type(EmailNotificationPlacementFileValue.class),
         @JsonSubTypes.Type(PayoutReconciliationFileValue.class),
-        @JsonSubTypes.Type(AttributionEventsFileValue.class),
-        @JsonSubTypes.Type(UserTransferUpdateValue.class)
+        @JsonSubTypes.Type(AttributionEventsFileValue.class)
     })
     @JsonIgnoreProperties(ignoreUnknown = true)
     private interface Value {
@@ -598,46 +580,6 @@ public final class NotificationDataUnion {
         }
 
         private boolean equalTo(AttributionEventsFileValue other) {
-            return value.equals(other.value);
-        }
-
-        @java.lang.Override
-        public int hashCode() {
-            return Objects.hash(this.value);
-        }
-
-        @java.lang.Override
-        public String toString() {
-            return "NotificationDataUnion{" + "value: " + value + "}";
-        }
-    }
-
-    @JsonTypeName("userTransferUpdate")
-    @JsonIgnoreProperties("type")
-    private static final class UserTransferUpdateValue implements Value {
-        @JsonUnwrapped
-        @JsonIgnoreProperties(value = "type", allowSetters = true)
-        private UserTransferUpdateData value;
-
-        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
-        private UserTransferUpdateValue() {}
-
-        private UserTransferUpdateValue(UserTransferUpdateData value) {
-            this.value = value;
-        }
-
-        @java.lang.Override
-        public <T> T visit(Visitor<T> visitor) {
-            return visitor.visitUserTransferUpdate(value);
-        }
-
-        @java.lang.Override
-        public boolean equals(Object other) {
-            if (this == other) return true;
-            return other instanceof UserTransferUpdateValue && equalTo((UserTransferUpdateValue) other);
-        }
-
-        private boolean equalTo(UserTransferUpdateValue other) {
             return value.equals(other.value);
         }
 

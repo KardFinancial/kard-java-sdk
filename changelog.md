@@ -1,3 +1,7 @@
+## 34.0.1 - 2026-12-17
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## 34.0.0 - 2026-12-16
 ### Breaking Changes
 * **`FileType.Visitor<T>`** — new required method `visitPayableStatementFile()` added to the interface; all existing implementations must add this method to compile successfully.
