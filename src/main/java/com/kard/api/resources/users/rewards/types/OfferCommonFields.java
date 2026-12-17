@@ -5,12 +5,15 @@ package com.kard.api.resources.users.rewards.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.kard.api.core.Nullable;
+import com.kard.api.core.NullableNonemptyFilter;
 import com.kard.api.core.ObjectMappers;
 import com.kard.api.resources.commons.types.OfferComponents;
 import com.kard.api.resources.commons.types.PurchaseChannel;
@@ -40,6 +43,16 @@ public final class OfferCommonFields {
 
     private final OffsetDateTime startDate;
 
+    private final Optional<OffsetDateTime> effectiveStartDate;
+
+    private final Optional<OffsetDateTime> activatedDate;
+
+    private final Optional<OffsetDateTime> boostedDate;
+
+    private final Optional<OffsetDateTime> deactivationDate;
+
+    private final Optional<OfferAttribution> attribution;
+
     private final OffsetDateTime expirationDate;
 
     private final boolean isTargeted;
@@ -68,6 +81,11 @@ public final class OfferCommonFields {
             Commission userReward,
             List<Asset> assets,
             OffsetDateTime startDate,
+            Optional<OffsetDateTime> effectiveStartDate,
+            Optional<OffsetDateTime> activatedDate,
+            Optional<OffsetDateTime> boostedDate,
+            Optional<OffsetDateTime> deactivationDate,
+            Optional<OfferAttribution> attribution,
             OffsetDateTime expirationDate,
             boolean isTargeted,
             Optional<Amount> minTransactionAmount,
@@ -85,6 +103,11 @@ public final class OfferCommonFields {
         this.userReward = userReward;
         this.assets = assets;
         this.startDate = startDate;
+        this.effectiveStartDate = effectiveStartDate;
+        this.activatedDate = activatedDate;
+        this.boostedDate = boostedDate;
+        this.deactivationDate = deactivationDate;
+        this.attribution = attribution;
         this.expirationDate = expirationDate;
         this.isTargeted = isTargeted;
         this.minTransactionAmount = minTransactionAmount;
@@ -145,6 +168,49 @@ public final class OfferCommonFields {
     @JsonProperty("startDate")
     public OffsetDateTime getStartDate() {
         return startDate;
+    }
+
+    /**
+     * @return Date the offer starts for this user (UTC). Equals <code>startDate</code> unless the offer requires an <code>ACTIVATE</code> or <code>IMPRESSION</code> attribution event (see <code>attribution</code>). For such an offer it is <code>null</code> until the user has that event, then the later of <code>startDate</code> and <code>activatedDate</code>. Omitted when the user's attribution events could not be loaded for an offer that requires one.
+     */
+    @JsonIgnore
+    public Optional<OffsetDateTime> getEffectiveStartDate() {
+        if (effectiveStartDate == null) {
+            return Optional.empty();
+        }
+        return effectiveStartDate;
+    }
+
+    /**
+     * @return Date of the user's earliest still-valid attribution event matching <code>attribution.activationType</code> (UTC). Omitted when the user has no such event, the offer has no <code>activationType</code>, or the events could not be loaded. <code>VIEW</code> events never count.
+     */
+    @JsonProperty("activatedDate")
+    public Optional<OffsetDateTime> getActivatedDate() {
+        return activatedDate;
+    }
+
+    /**
+     * @return Date of the user's earliest still-valid <code>BOOST</code> attribution event (UTC), for offers boosted by a <code>BOOST</code> event. Omitted when the user has no such event or the events could not be loaded.
+     */
+    @JsonProperty("boostedDate")
+    public Optional<OffsetDateTime> getBoostedDate() {
+        return boostedDate;
+    }
+
+    /**
+     * @return Date the user's activation expires (UTC): the latest still-valid activation event plus <code>attribution.invalidationInterval</code>. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded.
+     */
+    @JsonProperty("deactivationDate")
+    public Optional<OffsetDateTime> getDeactivationDate() {
+        return deactivationDate;
+    }
+
+    /**
+     * @return How the offer uses attribution events. Omitted when the offer has no attribution configuration.
+     */
+    @JsonProperty("attribution")
+    public Optional<OfferAttribution> getAttribution() {
+        return attribution;
     }
 
     /**
@@ -219,6 +285,12 @@ public final class OfferCommonFields {
         return components;
     }
 
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("effectiveStartDate")
+    private Optional<OffsetDateTime> _getEffectiveStartDate() {
+        return effectiveStartDate;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -238,6 +310,11 @@ public final class OfferCommonFields {
                 && userReward.equals(other.userReward)
                 && assets.equals(other.assets)
                 && startDate.equals(other.startDate)
+                && effectiveStartDate.equals(other.effectiveStartDate)
+                && activatedDate.equals(other.activatedDate)
+                && boostedDate.equals(other.boostedDate)
+                && deactivationDate.equals(other.deactivationDate)
+                && attribution.equals(other.attribution)
                 && expirationDate.equals(other.expirationDate)
                 && isTargeted == other.isTargeted
                 && minTransactionAmount.equals(other.minTransactionAmount)
@@ -259,6 +336,11 @@ public final class OfferCommonFields {
                 this.userReward,
                 this.assets,
                 this.startDate,
+                this.effectiveStartDate,
+                this.activatedDate,
+                this.boostedDate,
+                this.deactivationDate,
+                this.attribution,
                 this.expirationDate,
                 this.isTargeted,
                 this.minTransactionAmount,
@@ -350,6 +432,43 @@ public final class OfferCommonFields {
         _FinalStage addAllAssets(List<Asset> assets);
 
         /**
+         * <p>Date the offer starts for this user (UTC). Equals <code>startDate</code> unless the offer requires an <code>ACTIVATE</code> or <code>IMPRESSION</code> attribution event (see <code>attribution</code>). For such an offer it is <code>null</code> until the user has that event, then the later of <code>startDate</code> and <code>activatedDate</code>. Omitted when the user's attribution events could not be loaded for an offer that requires one.</p>
+         */
+        _FinalStage effectiveStartDate(Optional<OffsetDateTime> effectiveStartDate);
+
+        _FinalStage effectiveStartDate(OffsetDateTime effectiveStartDate);
+
+        _FinalStage effectiveStartDate(Nullable<OffsetDateTime> effectiveStartDate);
+
+        /**
+         * <p>Date of the user's earliest still-valid attribution event matching <code>attribution.activationType</code> (UTC). Omitted when the user has no such event, the offer has no <code>activationType</code>, or the events could not be loaded. <code>VIEW</code> events never count.</p>
+         */
+        _FinalStage activatedDate(Optional<OffsetDateTime> activatedDate);
+
+        _FinalStage activatedDate(OffsetDateTime activatedDate);
+
+        /**
+         * <p>Date of the user's earliest still-valid <code>BOOST</code> attribution event (UTC), for offers boosted by a <code>BOOST</code> event. Omitted when the user has no such event or the events could not be loaded.</p>
+         */
+        _FinalStage boostedDate(Optional<OffsetDateTime> boostedDate);
+
+        _FinalStage boostedDate(OffsetDateTime boostedDate);
+
+        /**
+         * <p>Date the user's activation expires (UTC): the latest still-valid activation event plus <code>attribution.invalidationInterval</code>. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded.</p>
+         */
+        _FinalStage deactivationDate(Optional<OffsetDateTime> deactivationDate);
+
+        _FinalStage deactivationDate(OffsetDateTime deactivationDate);
+
+        /**
+         * <p>How the offer uses attribution events. Omitted when the offer has no attribution configuration.</p>
+         */
+        _FinalStage attribution(Optional<OfferAttribution> attribution);
+
+        _FinalStage attribution(OfferAttribution attribution);
+
+        /**
          * <p>Minimum Transaction Amount required to redeem offer, if available on offer</p>
          */
         _FinalStage minTransactionAmount(Optional<Amount> minTransactionAmount);
@@ -434,6 +553,16 @@ public final class OfferCommonFields {
 
         private Optional<Amount> minTransactionAmount = Optional.empty();
 
+        private Optional<OfferAttribution> attribution = Optional.empty();
+
+        private Optional<OffsetDateTime> deactivationDate = Optional.empty();
+
+        private Optional<OffsetDateTime> boostedDate = Optional.empty();
+
+        private Optional<OffsetDateTime> activatedDate = Optional.empty();
+
+        private Optional<OffsetDateTime> effectiveStartDate = Optional.empty();
+
         private List<Asset> assets = new ArrayList<>();
 
         private List<PurchaseChannel> purchaseChannel = new ArrayList<>();
@@ -454,6 +583,11 @@ public final class OfferCommonFields {
             userReward(other.getUserReward());
             assets(other.getAssets());
             startDate(other.getStartDate());
+            effectiveStartDate(other.getEffectiveStartDate());
+            activatedDate(other.getActivatedDate());
+            boostedDate(other.getBoostedDate());
+            deactivationDate(other.getDeactivationDate());
+            attribution(other.getAttribution());
             expirationDate(other.getExpirationDate());
             isTargeted(other.getIsTargeted());
             minTransactionAmount(other.getMinTransactionAmount());
@@ -674,6 +808,122 @@ public final class OfferCommonFields {
         }
 
         /**
+         * <p>How the offer uses attribution events. Omitted when the offer has no attribution configuration.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage attribution(OfferAttribution attribution) {
+            this.attribution = Optional.ofNullable(attribution);
+            return this;
+        }
+
+        /**
+         * <p>How the offer uses attribution events. Omitted when the offer has no attribution configuration.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "attribution", nulls = Nulls.SKIP)
+        public _FinalStage attribution(Optional<OfferAttribution> attribution) {
+            this.attribution = attribution;
+            return this;
+        }
+
+        /**
+         * <p>Date the user's activation expires (UTC): the latest still-valid activation event plus <code>attribution.invalidationInterval</code>. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage deactivationDate(OffsetDateTime deactivationDate) {
+            this.deactivationDate = Optional.ofNullable(deactivationDate);
+            return this;
+        }
+
+        /**
+         * <p>Date the user's activation expires (UTC): the latest still-valid activation event plus <code>attribution.invalidationInterval</code>. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "deactivationDate", nulls = Nulls.SKIP)
+        public _FinalStage deactivationDate(Optional<OffsetDateTime> deactivationDate) {
+            this.deactivationDate = deactivationDate;
+            return this;
+        }
+
+        /**
+         * <p>Date of the user's earliest still-valid <code>BOOST</code> attribution event (UTC), for offers boosted by a <code>BOOST</code> event. Omitted when the user has no such event or the events could not be loaded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage boostedDate(OffsetDateTime boostedDate) {
+            this.boostedDate = Optional.ofNullable(boostedDate);
+            return this;
+        }
+
+        /**
+         * <p>Date of the user's earliest still-valid <code>BOOST</code> attribution event (UTC), for offers boosted by a <code>BOOST</code> event. Omitted when the user has no such event or the events could not be loaded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "boostedDate", nulls = Nulls.SKIP)
+        public _FinalStage boostedDate(Optional<OffsetDateTime> boostedDate) {
+            this.boostedDate = boostedDate;
+            return this;
+        }
+
+        /**
+         * <p>Date of the user's earliest still-valid attribution event matching <code>attribution.activationType</code> (UTC). Omitted when the user has no such event, the offer has no <code>activationType</code>, or the events could not be loaded. <code>VIEW</code> events never count.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage activatedDate(OffsetDateTime activatedDate) {
+            this.activatedDate = Optional.ofNullable(activatedDate);
+            return this;
+        }
+
+        /**
+         * <p>Date of the user's earliest still-valid attribution event matching <code>attribution.activationType</code> (UTC). Omitted when the user has no such event, the offer has no <code>activationType</code>, or the events could not be loaded. <code>VIEW</code> events never count.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "activatedDate", nulls = Nulls.SKIP)
+        public _FinalStage activatedDate(Optional<OffsetDateTime> activatedDate) {
+            this.activatedDate = activatedDate;
+            return this;
+        }
+
+        /**
+         * <p>Date the offer starts for this user (UTC). Equals <code>startDate</code> unless the offer requires an <code>ACTIVATE</code> or <code>IMPRESSION</code> attribution event (see <code>attribution</code>). For such an offer it is <code>null</code> until the user has that event, then the later of <code>startDate</code> and <code>activatedDate</code>. Omitted when the user's attribution events could not be loaded for an offer that requires one.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage effectiveStartDate(Nullable<OffsetDateTime> effectiveStartDate) {
+            if (effectiveStartDate.isNull()) {
+                this.effectiveStartDate = null;
+            } else if (effectiveStartDate.isEmpty()) {
+                this.effectiveStartDate = Optional.empty();
+            } else {
+                this.effectiveStartDate = Optional.of(effectiveStartDate.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Date the offer starts for this user (UTC). Equals <code>startDate</code> unless the offer requires an <code>ACTIVATE</code> or <code>IMPRESSION</code> attribution event (see <code>attribution</code>). For such an offer it is <code>null</code> until the user has that event, then the later of <code>startDate</code> and <code>activatedDate</code>. Omitted when the user's attribution events could not be loaded for an offer that requires one.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage effectiveStartDate(OffsetDateTime effectiveStartDate) {
+            this.effectiveStartDate = Optional.ofNullable(effectiveStartDate);
+            return this;
+        }
+
+        /**
+         * <p>Date the offer starts for this user (UTC). Equals <code>startDate</code> unless the offer requires an <code>ACTIVATE</code> or <code>IMPRESSION</code> attribution event (see <code>attribution</code>). For such an offer it is <code>null</code> until the user has that event, then the later of <code>startDate</code> and <code>activatedDate</code>. Omitted when the user's attribution events could not be loaded for an offer that requires one.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "effectiveStartDate", nulls = Nulls.SKIP)
+        public _FinalStage effectiveStartDate(Optional<OffsetDateTime> effectiveStartDate) {
+            this.effectiveStartDate = effectiveStartDate;
+            return this;
+        }
+
+        /**
          * <p>Assets associated with offer</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -762,6 +1012,11 @@ public final class OfferCommonFields {
                     userReward,
                     assets,
                     startDate,
+                    effectiveStartDate,
+                    activatedDate,
+                    boostedDate,
+                    deactivationDate,
+                    attribution,
                     expirationDate,
                     isTargeted,
                     minTransactionAmount,

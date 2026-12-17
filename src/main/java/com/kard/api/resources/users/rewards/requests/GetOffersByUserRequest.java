@@ -48,6 +48,8 @@ public final class GetOffersByUserRequest {
 
     private final Optional<Boolean> filterHasInteracted;
 
+    private final Optional<Boolean> filterCanRedeem;
+
     private final Optional<Boolean> includeWebViewLinks;
 
     private final Map<String, Object> additionalProperties;
@@ -64,6 +66,7 @@ public final class GetOffersByUserRequest {
             Optional<CategoryOption> filterCategory,
             Optional<Boolean> filterIsTargeted,
             Optional<Boolean> filterHasInteracted,
+            Optional<Boolean> filterCanRedeem,
             Optional<Boolean> includeWebViewLinks,
             Map<String, Object> additionalProperties) {
         this.filterPurchaseChannel = filterPurchaseChannel;
@@ -77,6 +80,7 @@ public final class GetOffersByUserRequest {
         this.filterCategory = filterCategory;
         this.filterIsTargeted = filterIsTargeted;
         this.filterHasInteracted = filterHasInteracted;
+        this.filterCanRedeem = filterCanRedeem;
         this.includeWebViewLinks = includeWebViewLinks;
         this.additionalProperties = additionalProperties;
     }
@@ -144,11 +148,20 @@ public final class GetOffersByUserRequest {
     }
 
     /**
-     * @return When <code>true</code>, returns only offers the user has interacted with. First come offers that require an <code>ACTIVATE</code> attribution event and that the user has activated. Then come offers that require attribution with only an <code>IMPRESSION</code> event: viewing them through this endpoint logs that impression, so they need no prior event. When <code>false</code> or omitted, no interaction filter applies.
+     * @return Deprecated: use <code>filter[canRedeem]</code>, which also returns offers that do not require attribution and gives display-always offers no priority. This filter keeps working.
+     * When <code>true</code>, returns only offers the user has interacted with. First come offers that require an <code>ACTIVATE</code> attribution event and that the user has activated. Then come offers that require attribution with only an <code>IMPRESSION</code> event: viewing them through this endpoint logs that impression, so they need no prior event. When <code>false</code> or omitted, no interaction filter applies.
      */
     @JsonIgnore
     public Optional<Boolean> getFilterHasInteracted() {
         return filterHasInteracted;
+    }
+
+    /**
+     * @return When <code>true</code>, returns the kinds of offers <code>filter[hasInteracted]=true</code> returns, plus offers that do not require attribution, including offers that only use optional events such as <code>BOOST</code>. Offers that require an <code>ACTIVATE</code> event the user has activated come first. Unlike <code>filter[hasInteracted]</code>, display-always offers get no priority, so one can be left out when another offer takes its merchant channel slot. When both filters are <code>true</code>, <code>filter[hasInteracted]</code> applies. When <code>false</code> or omitted, no redeemability filter applies.
+     */
+    @JsonIgnore
+    public Optional<Boolean> getFilterCanRedeem() {
+        return filterCanRedeem;
     }
 
     /**
@@ -182,6 +195,7 @@ public final class GetOffersByUserRequest {
                 && filterCategory.equals(other.filterCategory)
                 && filterIsTargeted.equals(other.filterIsTargeted)
                 && filterHasInteracted.equals(other.filterHasInteracted)
+                && filterCanRedeem.equals(other.filterCanRedeem)
                 && includeWebViewLinks.equals(other.includeWebViewLinks);
     }
 
@@ -199,6 +213,7 @@ public final class GetOffersByUserRequest {
                 this.filterCategory,
                 this.filterIsTargeted,
                 this.filterHasInteracted,
+                this.filterCanRedeem,
                 this.includeWebViewLinks);
     }
 
@@ -235,6 +250,8 @@ public final class GetOffersByUserRequest {
 
         private Optional<Boolean> filterHasInteracted = Optional.empty();
 
+        private Optional<Boolean> filterCanRedeem = Optional.empty();
+
         private Optional<Boolean> includeWebViewLinks = Optional.empty();
 
         @JsonAnySetter
@@ -254,6 +271,7 @@ public final class GetOffersByUserRequest {
             filterCategory(other.getFilterCategory());
             filterIsTargeted(other.getFilterIsTargeted());
             filterHasInteracted(other.getFilterHasInteracted());
+            filterCanRedeem(other.getFilterCanRedeem());
             includeWebViewLinks(other.getIncludeWebViewLinks());
             return this;
         }
@@ -401,7 +419,8 @@ public final class GetOffersByUserRequest {
         }
 
         /**
-         * <p>When <code>true</code>, returns only offers the user has interacted with. First come offers that require an <code>ACTIVATE</code> attribution event and that the user has activated. Then come offers that require attribution with only an <code>IMPRESSION</code> event: viewing them through this endpoint logs that impression, so they need no prior event. When <code>false</code> or omitted, no interaction filter applies.</p>
+         * <p>Deprecated: use <code>filter[canRedeem]</code>, which also returns offers that do not require attribution and gives display-always offers no priority. This filter keeps working.
+         * When <code>true</code>, returns only offers the user has interacted with. First come offers that require an <code>ACTIVATE</code> attribution event and that the user has activated. Then come offers that require attribution with only an <code>IMPRESSION</code> event: viewing them through this endpoint logs that impression, so they need no prior event. When <code>false</code> or omitted, no interaction filter applies.</p>
          */
         @JsonSetter(value = "filter[hasInteracted]", nulls = Nulls.SKIP)
         public Builder filterHasInteracted(Optional<Boolean> filterHasInteracted) {
@@ -411,6 +430,20 @@ public final class GetOffersByUserRequest {
 
         public Builder filterHasInteracted(Boolean filterHasInteracted) {
             this.filterHasInteracted = Optional.ofNullable(filterHasInteracted);
+            return this;
+        }
+
+        /**
+         * <p>When <code>true</code>, returns the kinds of offers <code>filter[hasInteracted]=true</code> returns, plus offers that do not require attribution, including offers that only use optional events such as <code>BOOST</code>. Offers that require an <code>ACTIVATE</code> event the user has activated come first. Unlike <code>filter[hasInteracted]</code>, display-always offers get no priority, so one can be left out when another offer takes its merchant channel slot. When both filters are <code>true</code>, <code>filter[hasInteracted]</code> applies. When <code>false</code> or omitted, no redeemability filter applies.</p>
+         */
+        @JsonSetter(value = "filter[canRedeem]", nulls = Nulls.SKIP)
+        public Builder filterCanRedeem(Optional<Boolean> filterCanRedeem) {
+            this.filterCanRedeem = filterCanRedeem;
+            return this;
+        }
+
+        public Builder filterCanRedeem(Boolean filterCanRedeem) {
+            this.filterCanRedeem = Optional.ofNullable(filterCanRedeem);
             return this;
         }
 
@@ -441,6 +474,7 @@ public final class GetOffersByUserRequest {
                     filterCategory,
                     filterIsTargeted,
                     filterHasInteracted,
+                    filterCanRedeem,
                     includeWebViewLinks,
                     additionalProperties);
         }

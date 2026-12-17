@@ -1,3 +1,12 @@
+## 34.1.0 - 2026-12-17
+### Added
+* **`GetOffersByUserRequest.getFilterCanRedeem()`** — new optional filter that returns offers a user can redeem, including those not requiring attribution; set via `filterCanRedeem(Boolean)` or `filterCanRedeem(Optional<Boolean>)` on the builder.
+* **`OfferActivationType`** — new enum with values `ACTIVATE`, `IMPRESSION`, and `CUSTOM` representing the attribution event that activates an offer.
+* **`OfferAttribution`** — new model class describing offer attribution requirements, including `isRequired`, `activationType`, and `invalidationInterval` fields.
+* **`OfferCommonFields`** — new getter methods `getEffectiveStartDate()`, `getActivatedDate()`, `getBoostedDate()`, `getDeactivationDate()`, and `getAttribution()` exposing user-specific attribution dates and offer attribution configuration.
+### Changed
+* **`GetOffersByUserRequest.getFilterHasInteracted()`** — deprecated in favor of `filterCanRedeem`; existing usage continues to work but new integrations should use `filterCanRedeem` instead.
+
 ## 34.0.1 - 2026-12-17
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.

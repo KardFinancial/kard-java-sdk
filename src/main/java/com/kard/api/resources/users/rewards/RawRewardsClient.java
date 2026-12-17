@@ -116,6 +116,10 @@ public class RawRewardsClient {
                     request.getFilterHasInteracted().get(),
                     false);
         }
+        if (request.getFilterCanRedeem().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "filter[canRedeem]", request.getFilterCanRedeem().get(), false);
+        }
         if (request.getIncludeWebViewLinks().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl,
