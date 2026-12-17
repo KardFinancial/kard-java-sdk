@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.kard.api.core.ObjectMappers;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -26,16 +27,20 @@ public final class OfferAttribution {
 
     private final Optional<String> invalidationInterval;
 
+    private final Optional<OffsetDateTime> deactivationDate;
+
     private final Map<String, Object> additionalProperties;
 
     private OfferAttribution(
             boolean isRequired,
             Optional<OfferActivationType> activationType,
             Optional<String> invalidationInterval,
+            Optional<OffsetDateTime> deactivationDate,
             Map<String, Object> additionalProperties) {
         this.isRequired = isRequired;
         this.activationType = activationType;
         this.invalidationInterval = invalidationInterval;
+        this.deactivationDate = deactivationDate;
         this.additionalProperties = additionalProperties;
     }
 
@@ -63,6 +68,14 @@ public final class OfferAttribution {
         return invalidationInterval;
     }
 
+    /**
+     * @return Date the user's attribution on this offer expires (UTC): the latest still-valid activation event plus <code>invalidationInterval</code>. Same value as the offer's <code>deactivationDate</code> attribute. Omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.
+     */
+    @JsonProperty("deactivationDate")
+    public Optional<OffsetDateTime> getDeactivationDate() {
+        return deactivationDate;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -77,12 +90,13 @@ public final class OfferAttribution {
     private boolean equalTo(OfferAttribution other) {
         return isRequired == other.isRequired
                 && activationType.equals(other.activationType)
-                && invalidationInterval.equals(other.invalidationInterval);
+                && invalidationInterval.equals(other.invalidationInterval)
+                && deactivationDate.equals(other.deactivationDate);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.isRequired, this.activationType, this.invalidationInterval);
+        return Objects.hash(this.isRequired, this.activationType, this.invalidationInterval, this.deactivationDate);
     }
 
     @java.lang.Override
@@ -123,11 +137,20 @@ public final class OfferAttribution {
         _FinalStage invalidationInterval(Optional<String> invalidationInterval);
 
         _FinalStage invalidationInterval(String invalidationInterval);
+
+        /**
+         * <p>Date the user's attribution on this offer expires (UTC): the latest still-valid activation event plus <code>invalidationInterval</code>. Same value as the offer's <code>deactivationDate</code> attribute. Omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.</p>
+         */
+        _FinalStage deactivationDate(Optional<OffsetDateTime> deactivationDate);
+
+        _FinalStage deactivationDate(OffsetDateTime deactivationDate);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IsRequiredStage, _FinalStage {
         private boolean isRequired;
+
+        private Optional<OffsetDateTime> deactivationDate = Optional.empty();
 
         private Optional<String> invalidationInterval = Optional.empty();
 
@@ -143,6 +166,7 @@ public final class OfferAttribution {
             isRequired(other.getIsRequired());
             activationType(other.getActivationType());
             invalidationInterval(other.getInvalidationInterval());
+            deactivationDate(other.getDeactivationDate());
             return this;
         }
 
@@ -155,6 +179,26 @@ public final class OfferAttribution {
         @JsonSetter("isRequired")
         public _FinalStage isRequired(boolean isRequired) {
             this.isRequired = isRequired;
+            return this;
+        }
+
+        /**
+         * <p>Date the user's attribution on this offer expires (UTC): the latest still-valid activation event plus <code>invalidationInterval</code>. Same value as the offer's <code>deactivationDate</code> attribute. Omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage deactivationDate(OffsetDateTime deactivationDate) {
+            this.deactivationDate = Optional.ofNullable(deactivationDate);
+            return this;
+        }
+
+        /**
+         * <p>Date the user's attribution on this offer expires (UTC): the latest still-valid activation event plus <code>invalidationInterval</code>. Same value as the offer's <code>deactivationDate</code> attribute. Omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "deactivationDate", nulls = Nulls.SKIP)
+        public _FinalStage deactivationDate(Optional<OffsetDateTime> deactivationDate) {
+            this.deactivationDate = deactivationDate;
             return this;
         }
 
@@ -200,7 +244,8 @@ public final class OfferAttribution {
 
         @java.lang.Override
         public OfferAttribution build() {
-            return new OfferAttribution(isRequired, activationType, invalidationInterval, additionalProperties);
+            return new OfferAttribution(
+                    isRequired, activationType, invalidationInterval, deactivationDate, additionalProperties);
         }
 
         @java.lang.Override

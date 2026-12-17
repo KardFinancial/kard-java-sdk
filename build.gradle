@@ -47,7 +47,7 @@ java {
 
 group = 'com.getkard'
 
-version = '35.0.0'
+version = '35.1.0'
 
 jar {
     dependsOn(":generatePomFileForMavenPublication")
@@ -78,7 +78,7 @@ publishing {
         maven(MavenPublication) {
             groupId = 'com.getkard'
             artifactId = 'kard-financial-sdk'
-            version = '35.0.0'
+            version = '35.1.0'
             from components.java
             pom {
                 name = 'kard'

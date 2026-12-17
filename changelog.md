@@ -1,3 +1,7 @@
+## 35.1.0 - 2026-12-17
+### Added
+* **`OfferAttribution.getDeactivationDate()`** — new optional `OffsetDateTime` field representing the date a user's attribution on an offer expires (UTC), equal to the latest still-valid activation event plus the `invalidationInterval`; set via `deactivationDate(OffsetDateTime)` or `deactivationDate(Optional<OffsetDateTime>)` on the builder.
+
 ## 35.0.0 - 2026-12-17
 ### Breaking Changes
 * **`TransactionIncludedResource.Visitor<T>`** — new required method `visitCategory(TransactionCategoryResource category)` was added to the interface; all existing implementations must implement this method to compile successfully.
