@@ -100,7 +100,7 @@ public final class IssuerOfferAttributionAttributes {
     }
 
     /**
-     * @return Placement context, present only when you sent it
+     * @return Placement context, plus <code>source</code> and <code>channel</code>. Each field is present only when you sent it.
      */
     @JsonProperty("state")
     public Optional<AttributionState> getState() {
@@ -186,7 +186,7 @@ public final class IssuerOfferAttributionAttributes {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>Placement context, present only when you sent it</p>
+         * <p>Placement context, plus <code>source</code> and <code>channel</code>. Each field is present only when you sent it.</p>
          */
         _FinalStage state(Optional<AttributionState> state);
 
@@ -291,7 +291,7 @@ public final class IssuerOfferAttributionAttributes {
         }
 
         /**
-         * <p>Placement context, present only when you sent it</p>
+         * <p>Placement context, plus <code>source</code> and <code>channel</code>. Each field is present only when you sent it.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -301,7 +301,7 @@ public final class IssuerOfferAttributionAttributes {
         }
 
         /**
-         * <p>Placement context, present only when you sent it</p>
+         * <p>Placement context, plus <code>source</code> and <code>channel</code>. Each field is present only when you sent it.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "state", nulls = Nulls.SKIP)

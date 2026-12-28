@@ -17,6 +17,8 @@ public final class OfferMedium {
 
     public static final OfferMedium CTA = new OfferMedium(Value.CTA, "CTA");
 
+    public static final OfferMedium PRE_LOGIN = new OfferMedium(Value.PRE_LOGIN, "PRE_LOGIN");
+
     public static final OfferMedium MAP = new OfferMedium(Value.MAP, "MAP");
 
     private final Value value;
@@ -60,6 +62,8 @@ public final class OfferMedium {
                 return visitor.visitEmail();
             case CTA:
                 return visitor.visitCta();
+            case PRE_LOGIN:
+                return visitor.visitPreLogin();
             case MAP:
                 return visitor.visitMap();
             case UNKNOWN:
@@ -81,6 +85,8 @@ public final class OfferMedium {
                 return EMAIL;
             case "CTA":
                 return CTA;
+            case "PRE_LOGIN":
+                return PRE_LOGIN;
             case "MAP":
                 return MAP;
             default:
@@ -101,6 +107,8 @@ public final class OfferMedium {
 
         PUSH,
 
+        PRE_LOGIN,
+
         UNKNOWN
     }
 
@@ -116,6 +124,8 @@ public final class OfferMedium {
         T visitCta();
 
         T visitPush();
+
+        T visitPreLogin();
 
         T visitUnknown(String unknownType);
     }

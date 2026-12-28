@@ -29,6 +29,10 @@ public final class AttributionState {
 
     private final Optional<String> slotId;
 
+    private final Optional<String> source;
+
+    private final Optional<String> channel;
+
     private final Map<String, Object> additionalProperties;
 
     private AttributionState(
@@ -36,11 +40,15 @@ public final class AttributionState {
             Optional<List<AttributionFilter>> filters,
             Optional<String> placementId,
             Optional<String> slotId,
+            Optional<String> source,
+            Optional<String> channel,
             Map<String, Object> additionalProperties) {
         this.rank = rank;
         this.filters = filters;
         this.placementId = placementId;
         this.slotId = slotId;
+        this.source = source;
+        this.channel = channel;
         this.additionalProperties = additionalProperties;
     }
 
@@ -76,6 +84,26 @@ public final class AttributionState {
         return slotId;
     }
 
+    /**
+     * @return Free text naming where the attribution event came from, such as a specific email
+     * or a pre-login page. Included in your attribution event files
+     * and returned in <code>state</code> when you list attributions.
+     */
+    @JsonProperty("source")
+    public Optional<String> getSource() {
+        return source;
+    }
+
+    /**
+     * @return Free text naming where the attribution event took place, such as your website or
+     * your mobile app. Included in your attribution event files
+     * and returned in <code>state</code> when you list attributions.
+     */
+    @JsonProperty("channel")
+    public Optional<String> getChannel() {
+        return channel;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -91,12 +119,14 @@ public final class AttributionState {
         return rank.equals(other.rank)
                 && filters.equals(other.filters)
                 && placementId.equals(other.placementId)
-                && slotId.equals(other.slotId);
+                && slotId.equals(other.slotId)
+                && source.equals(other.source)
+                && channel.equals(other.channel);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.rank, this.filters, this.placementId, this.slotId);
+        return Objects.hash(this.rank, this.filters, this.placementId, this.slotId, this.source, this.channel);
     }
 
     @java.lang.Override
@@ -118,6 +148,10 @@ public final class AttributionState {
 
         private Optional<String> slotId = Optional.empty();
 
+        private Optional<String> source = Optional.empty();
+
+        private Optional<String> channel = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -128,6 +162,8 @@ public final class AttributionState {
             filters(other.getFilters());
             placementId(other.getPlacementId());
             slotId(other.getSlotId());
+            source(other.getSource());
+            channel(other.getChannel());
             return this;
         }
 
@@ -187,8 +223,40 @@ public final class AttributionState {
             return this;
         }
 
+        /**
+         * <p>Free text naming where the attribution event came from, such as a specific email
+         * or a pre-login page. Included in your attribution event files
+         * and returned in <code>state</code> when you list attributions.</p>
+         */
+        @JsonSetter(value = "source", nulls = Nulls.SKIP)
+        public Builder source(Optional<String> source) {
+            this.source = source;
+            return this;
+        }
+
+        public Builder source(String source) {
+            this.source = Optional.ofNullable(source);
+            return this;
+        }
+
+        /**
+         * <p>Free text naming where the attribution event took place, such as your website or
+         * your mobile app. Included in your attribution event files
+         * and returned in <code>state</code> when you list attributions.</p>
+         */
+        @JsonSetter(value = "channel", nulls = Nulls.SKIP)
+        public Builder channel(Optional<String> channel) {
+            this.channel = channel;
+            return this;
+        }
+
+        public Builder channel(String channel) {
+            this.channel = Optional.ofNullable(channel);
+            return this;
+        }
+
         public AttributionState build() {
-            return new AttributionState(rank, filters, placementId, slotId, additionalProperties);
+            return new AttributionState(rank, filters, placementId, slotId, source, channel, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

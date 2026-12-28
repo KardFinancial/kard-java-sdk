@@ -1,3 +1,11 @@
+## 36.0.0 - 2026-12-28
+### Breaking Changes
+* **`AttributionMedium.Visitor<T>`** — new required method `visitPreLogin()` was added to the interface; all existing implementations must implement this method to compile successfully.
+* **`OfferMedium.Visitor<T>`** — new required method `visitPreLogin()` was added to the interface; all existing implementations must implement this method to compile successfully.
+### Added
+* **`AttributionMedium.PRE_LOGIN`** and **`OfferMedium.PRE_LOGIN`** — new enum constants representing a pre-login page attribution medium, routed via the new `visitPreLogin()` visitor method.
+* **`AttributionState.getSource()`** and **`AttributionState.getChannel()`** — new optional `String` fields identifying where an attribution event came from (e.g. a specific email or pre-login page) and where it took place (e.g. website or mobile app); set via `source(String)` / `channel(String)` builder methods.
+
 ## 35.1.0 - 2026-12-17
 ### Added
 * **`OfferAttribution.getDeactivationDate()`** — new optional `OffsetDateTime` field representing the date a user's attribution on an offer expires (UTC), equal to the latest still-valid activation event plus the `invalidationInterval`; set via `deactivationDate(OffsetDateTime)` or `deactivationDate(Optional<OffsetDateTime>)` on the builder.

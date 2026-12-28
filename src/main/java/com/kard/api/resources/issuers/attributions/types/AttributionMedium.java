@@ -17,6 +17,8 @@ public final class AttributionMedium {
 
     public static final AttributionMedium CTA = new AttributionMedium(Value.CTA, "CTA");
 
+    public static final AttributionMedium PRE_LOGIN = new AttributionMedium(Value.PRE_LOGIN, "PRE_LOGIN");
+
     public static final AttributionMedium MAP = new AttributionMedium(Value.MAP, "MAP");
 
     private final Value value;
@@ -61,6 +63,8 @@ public final class AttributionMedium {
                 return visitor.visitEmail();
             case CTA:
                 return visitor.visitCta();
+            case PRE_LOGIN:
+                return visitor.visitPreLogin();
             case MAP:
                 return visitor.visitMap();
             case UNKNOWN:
@@ -82,6 +86,8 @@ public final class AttributionMedium {
                 return EMAIL;
             case "CTA":
                 return CTA;
+            case "PRE_LOGIN":
+                return PRE_LOGIN;
             case "MAP":
                 return MAP;
             default:
@@ -102,6 +108,8 @@ public final class AttributionMedium {
 
         PUSH,
 
+        PRE_LOGIN,
+
         UNKNOWN
     }
 
@@ -117,6 +125,8 @@ public final class AttributionMedium {
         T visitCta();
 
         T visitPush();
+
+        T visitPreLogin();
 
         T visitUnknown(String unknownType);
     }

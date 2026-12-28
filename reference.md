@@ -2955,6 +2955,27 @@ client.users().attributions().create(
                         )
                         .build()
                 ),
+                CreateAttributionRequestUnion.offerAttribution(
+                    OfferAttributionRequest
+                        .builder()
+                        .attributes(
+                            OfferAttributionAttributes
+                                .builder()
+                                .entityId("60e4ba1da31c5a22a144c078")
+                                .eventCode(EventCode.IMPRESSION)
+                                .medium(OfferMedium.PRE_LOGIN)
+                                .eventDate(OffsetDateTime.parse("2025-01-01T00:00:00Z"))
+                                .state(
+                                    AttributionState
+                                        .builder()
+                                        .source("rewards-landing-page")
+                                        .channel("mobile-app")
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                ),
                 CreateAttributionRequestUnion.notificationAttribution(
                     NotificationAttributionRequest
                         .builder()
